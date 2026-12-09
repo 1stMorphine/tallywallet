@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Finance</title>
+<style>
+:root {
+  --bg: var(--tg-theme-bg-color, #fff);
+  --card: var(--tg-theme-secondary-bg-color, #f0f2f5);
+  --text: var(--tg-theme-text-color, #111);
+  --hint: var(--tg-theme-hint-color, #7d8790);
+  --accent: var(--tg-theme-button-color, #2481cc);
+  --accent-text: var(--tg-theme-button-text-color, #fff);
+  --danger: var(--tg-theme-destructive-text-color, #e5484d);
+  --income: #30a46c; --expense: #e5484d; --saving: #3b82f6;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: var(--tg-theme-bg-color, #17212b);
+    --card: var(--tg-theme-secondary-bg-color, #232e3c);
+    --text: var(--tg-theme-text-color, #f5f5f5);
+  }
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+body { margin: 0; padding: 0 16px 96px; background: var(--bg); color: var(--text); font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+header { display: flex; align-items: center; gap: 8px; min-height: 56px; }
+h1 { font-size: 20px; margin: 0; }
+h2 { font-size: 13px; text-transform: uppercase; color: var(--hint); margin: 20px 0 8px; }
+button, input, select { font: inherit; color: inherit; }
+button { min-height: 44px; border: 0; border-radius: 12px; background: var(--card); padding: 8px 14px; cursor: pointer; }
+button:active { opacity: .7; }
+button:disabled { opacity: .5; }
+.back { width: 44px; padding: 0; font-size: 28px; line-height: 1; }
+input { width: 100%; min-height: 48px; border: 1px solid transparent; border-radius: 12px; background: var(--card); padding: 10px 14px; outline: 0; }
+input:focus { border-color: var(--accent); }
+label { display: block; margin: 14px 0 6px; color: var(--hint); font-size: 14px; }
+.amount { font-size: 32px; font-weight: 600; text-align: center; }
+.card { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+.summary { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.summary small { display: block; color: var(--hint); }
+.summary b { font-size: 19px; word-break: break-word; }
+.income { color: var(--income); } .expense { color: var(--expense); } .saving { color: var(--saving); }
+.stack { display: grid; gap: 10px; }
+.big { min-height: 68px; font-size: 20px; font-weight: 600; color: #fff; }
+.big.expense { background: var(--expense); } .big.income { background: var(--income); } .big.saving { background: var(--saving); }
+.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.row3 button { padding: 8px 4px; font-size: 14px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid button { min-height: 60px; word-break: break-word; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.chips button { border-radius: 22px; font-size: 14px; }
+button.active, .primary { background: var(--accent); color: var(--accent-text); }
+.dates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--card); min-height: 52px; }
+.item .info { flex: 1; min-width: 0; word-break: break-word; }
+.item small { display: block; color: var(--hint); }
+.item .sum { font-weight: 600; white-space: nowrap; }
+.item button { min-width: 44px; }
+.danger { color: var(--danger); }
+.empty { text-align: center; color: var(--hint); padding: 24px 0; }
+.wide { width: 100%; margin-top: 12px; }
+.chart { position: relative; height: 280px; }
+.main-btn { position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); min-height: 52px; background: var(--accent); color: var(--accent-text); font-weight: 600; }
+#toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #222e; color: #fff; padding: 12px 20px; border-radius: 24px; z-index: 20; max-width: 90%; text-align: center; }
+#modal { position: fixed; inset: 0; background: #0008; display: flex; align-items: flex-start; justify-content: center; padding: 60px 16px; z-index: 10; }
+#modal form { width: 100%; max-width: 420px; background: var(--bg); border-radius: 16px; padding: 16px; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.spinner { width: 32px; height: 32px; margin: 40px auto; border: 3px solid var(--card); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header id="header">
+    <button id="backBtn" class="back" hidden>‹</button>
+    <h1 id="title"></h1>
+  </header>
+  <main id="app"><div class="spinner"></div></main>
+  <button id="mainBtn" class="main-btn" hidden></button>
+  <div id="toast" hidden></div>
+  <div id="modal" hidden></div>
+  <script>
+    window.API_URL = "https://script.google.com/macros/s/AKfycbwKLhiGYW4-2easlbvVBPCkl6jQ5jxapMvjoQQXirhDvqsZNGsRDSLQjM9Yx1CL1FlqPA/exec";
+  </script>
+<script>
+(function () {
+'use strict';
+
+const I18N = {
+  ru: {
+    appTitle: 'Мои финансы', expense: 'Расход', income: 'Доход', saving: 'Накопление',
+    expenses: 'Расходы', incomes: 'Доходы', savings: 'Накопления', net: 'Чистый поток', thisMonth: 'Этот месяц',
+    history: 'История', analytics: 'Аналитика', settings: 'Настройки',
+    chooseCategory: 'Выберите категорию', noCategories: 'Категорий пока нет', addCategory: 'Добавить категорию',
+    amount: 'Сумма', comment: 'Комментарий', optional: 'необязательно', date: 'Дата', save: 'Сохранить', saved: 'Сохранено',
+    all: 'Все', today: 'Сегодня', week: 'Неделя', month: 'Месяц', custom: 'Период', from: 'С', to: 'По',
+    categories: 'Категории', deletedMark: 'удалена', empty: 'Нет данных', more: 'Показать ещё', found: 'Операций',
+    byCategory: 'Расходы по категориям', dynamics: 'Динамика по дням', savingsAll: 'Накоплено за всё время',
+    chartError: 'Не удалось загрузить графики', language: 'Язык', currency: 'Символ валюты',
+    add: 'Добавить', rename: 'Переименовать', remove: 'Удалить', cancel: 'Отмена', name: 'Название', emoji: 'Эмодзи',
+    confirmDelete: 'Удалить категорию «{name}»? Операции в истории сохранятся.', retry: 'Повторить',
+    err_auth_failed: 'Сессия недействительна. Закройте приложение и откройте снова из бота.',
+    err_access_denied: 'Доступ закрыт', err_bad_amount: 'Введите сумму больше 0, не более 2 знаков после запятой',
+    err_bad_date: 'Некорректная дата', err_bad_comment: 'Комментарий длиннее 200 символов',
+    err_bad_category: 'Категория не найдена', err_bad_name: 'Название: от 1 до 40 символов',
+    err_bad_emoji: 'Слишком длинное эмодзи', err_duplicate_category: 'Такое название уже занято (возможно, удалённой категорией)',
+    err_bad_currency: 'Символ валюты: от 1 до 8 знаков', err_network: 'Нет связи с сервером', err_server_error: 'Ошибка сервера'
+  },
+  en: {
+    appTitle: 'My finances', expense: 'Expense', income: 'Income', saving: 'Saving',
+    expenses: 'Expenses', incomes: 'Income', savings: 'Savings', net: 'Net flow', thisMonth: 'This month',
+    history: 'History', analytics: 'Analytics', settings: 'Settings',
+    chooseCategory: 'Choose a category', noCategories: 'No categories yet', addCategory: 'Add category',
+    amount: 'Amount', comment: 'Comment', optional: 'optional', date: 'Date', save: 'Save', saved: 'Saved',
+    all: 'All', today: 'Today', week: 'Week', month: 'Month', custom: 'Custom', from: 'From', to: 'To',
+    categories: 'Categories', deletedMark: 'deleted', empty: 'No data', more: 'Load more', found: 'Operations',
+    byCategory: 'Expenses by category', dynamics: 'Daily dynamics', savingsAll: 'Total savings, all time',
+    chartError: 'Could not load charts', language: 'Language', currency: 'Currency symbol',
+    add: 'Add', rename: 'Rename', remove: 'Delete', cancel: 'Cancel', name: 'Name', emoji: 'Emoji',
+    confirmDelete: 'Delete category "{name}"? Past operations are kept.', retry: 'Retry',
+    err_auth_failed: 'Session is invalid. Close the app and reopen it from the bot.',
+    err_access_denied: 'Access denied', err_bad_amount: 'Enter an amount above 0 with up to 2 decimals',
+    err_bad_date: 'Invalid date', err_bad_comment: 'Comment is longer than 200 characters',
+    err_bad_category: 'Category not found', err_bad_name: 'Name: 1 to 40 characters',
+    err_bad_emoji: 'Emoji is too long', err_duplicate_category: 'Name is already taken (maybe by a deleted category)',
+    err_bad_currency: 'Currency: 1 to 8 characters', err_network: 'Cannot reach the server', err_server_error: 'Server error'
+  }
+};
+
+const TYPES = ['expense', 'income', 'saving'];
+const PLURAL = { expense: 'expenses', income: 'incomes', saving: 'savings' };
+const COLORS = ['#e5484d', '#f76b15', '#ffc53d', '#30a46c', '#12a594', '#3b82f6', '#6e56cf', '#d6409f', '#8d8d8d', '#a18072'];
+
+const state = {
+  initData: '', settings: { lang: 'ru', currency: '₽' }, categories: [],
+  history: { type: '', period: 'all', from: '', to: '', categories: [] },
+  analytics: { period: 'month', from: '', to: '' }
+};
+let tg = null;
+/* true, только если Telegram отвечает на события: внутри iframe Apps Script это не гарантировано */
+let nativeUi = false;
+let stack = [{ name: 'home' }];
+let seq = 0;
+let mainAction = null;
+let charts = [];
+
+const $ = (id) => document.getElementById(id);
+const t = (key) => I18N[state.settings.lang][key] || key;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+
+/* ---------- Форматирование и даты ---------- */
+
+function money(n) {
+  const locale = state.settings.lang === 'ru' ? 'ru-RU' : 'en-US';
+  const digits = Number.isInteger(n) ? 0 : 2;
+  return new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: 2 }).format(n) + ' ' + state.settings.currency;
+}
+const fmtDate = (iso) => iso ? iso.split('-').reverse().join('.') : '';
+const toIso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
+function range(f) {
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+  if (f.period === 'today') return { from: toIso(now), to: toIso(now) };
+  if (f.period === 'week') {
+    const monday = d - (now.getDay() + 6) % 7;
+    return { from: toIso(new Date(y, m, monday)), to: toIso(new Date(y, m, monday + 6)) };
+  }
+  if (f.period === 'month') return { from: toIso(new Date(y, m, 1)), to: toIso(new Date(y, m + 1, 0)) };
+  if (f.period === 'custom') return { from: f.from, to: f.to };
+  return { from: '', to: '' };
+}
+
+/* ---------- API и UI-примитивы ---------- */
+
+async function api(action, payload) {
+  let json;
+  try {
+    /* Строковое тело уходит как text/plain: без CORS preflight, который Apps Script не поддерживает */
+    const res = await fetch(window.API_URL, { method: 'POST', body: JSON.stringify({ initData: state.initData, action: action, payload: payload || {} }) });
+    json = await res.json();
+  } catch (e) {
+    throw new Error('network');
+  }
+  if (!json.ok) throw new Error(json.error);
+  return json.data;
+}
+
+function haptic(kind) {
+  if (!tg || !tg.HapticFeedback || !tg.isVersionAtLeast('6.1')) return;
+  if (kind) tg.HapticFeedback.notificationOccurred(kind);
+  else tg.HapticFeedback.impactOccurred('light');
+}
+
+let toastTimer;
+function toast(text) {
+  const el = $('toast');
+  el.textContent = text;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 2500);
+}
+
+function showError(e) {
+  haptic('error');
+  toast(I18N[state.settings.lang]['err_' + e.message] || t('err_server_error'));
+}
+
+function setMain(text, action) {
+  mainAction = action ? { text: text, run: action } : null;
+  drawChrome();
+}
+
+function setBusy(busy) {
+  $('mainBtn').disabled = busy;
+  if (!nativeUi) return;
+  if (busy) tg.MainButton.showProgress(false);
+  else tg.MainButton.hideProgress();
+}
+
+function drawChrome() {
+  const canBack = stack.length > 1;
+  $('backBtn').hidden = nativeUi || !canBack;
+  $('mainBtn').hidden = nativeUi || !mainAction;
+  if (mainAction) $('mainBtn').textContent = mainAction.text;
+  if (!nativeUi) return;
+  if (canBack) tg.BackButton.show(); else tg.BackButton.hide();
+  if (mainAction) tg.MainButton.setText(mainAction.text).show(); else tg.MainButton.hide();
+}
+
+function runMain() {
+  if (mainAction) { haptic(); mainAction.run(); }
+}
+
+function go(name, params) { stack.push(Object.assign({ name: name }, params)); render(); }
+function back() {
+  if (!$('modal').hidden) { $('modal').hidden = true; return; }
+  if (stack.length > 1) { stack.pop(); render(); }
+}
+function goHome() { stack = [{ name: 'home' }]; render(); }
+
+function render() {
+  const view = stack[stack.length - 1];
+  seq++;
+  charts.forEach((c) => c.destroy());
+  charts = [];
+  $('modal').hidden = true;
+  setBusy(false);
+  setMain();
+  window.scrollTo(0, 0);
+  SCREENS[view.name](view);
+}
+
+function screen(title, html) {
+  $('title').textContent = title;
+  $('app').innerHTML = html;
+}
+
+function on(selector, handler, root) {
+  (root || $('app')).querySelectorAll(selector).forEach((el) => {
+    el.onclick = () => { haptic(); handler(el); };
+  });
+}
+
+/* Загружает данные в контейнер; ответ устаревшего запроса игнорируется */
+async function load(target, request, draw) {
+  const mine = seq;
+  const token = target.token = (target.token || 0) + 1;
+  const stale = () => mine !== seq || token !== target.token;
+  target.innerHTML = '<div class="spinner"></div>';
+  try {
+    const data = await request();
+    if (!stale()) draw(data);
+  } catch (e) {
+    if (stale()) return;
+    target.innerHTML = '<div class="empty">' + esc(I18N[state.settings.lang]['err_' + e.message] || t('err_server_error')) +
+      (e.message === 'auth_failed' ? '<br><small>' + esc(state.diag) + '</small>' : '') +
+      '<br><button class="wide">' + t('retry') + '</button></div>';
+    target.querySelector('button').onclick = () => load(target, request, draw);
+  }
+}
+
+function summaryHtml(totals) {
+  const cells = ['income', 'expense', 'saving'].map((type) => [PLURAL[type], totals[type], type]);
+  cells.push(['net', totals.net, totals.net < 0 ? 'expense' : '']);
+  return '<div class="card summary">' + cells.map((c) =>
+    '<div><small>' + t(c[0]) + '</small><b class="' + c[2] + '">' + money(c[1]) + '</b></div>').join('') + '</div>';
+}
+
+function chips(items, isActive, attr) {
+  return '<div class="chips">' + items.map((i) =>
+    '<button data-' + attr + '="' + esc(i[0]) + '" class="' + (isActive(i[0]) ? 'active' : '') + '">' + esc(i[1]) + '</button>').join('') + '</div>';
+}
+
+function periodHtml(f, kinds) {
+  let html = chips(kinds.map((k) => [k, t(k)]), (k) => f.period === k, 'period');
+  if (f.period === 'custom') {
+    html += '<div class="dates">' + ['from', 'to'].map((k) =>
+      '<div><label>' + t(k) + ' ' + fmtDate(f[k]) + '</label><input type="date" data-date="' + k + '" value="' + f[k] + '"></div>').join('') + '</div>';
+  }
+  return html;
+}
+
+function bindPeriod(f) {
+  on('[data-period]', (el) => {
+    f.period = el.dataset.period;
+    if (f.period === 'custom' && !f.from) Object.assign(f, { from: range({ period: 'month' }).from, to: toIso(new Date()) });
+    render();
+  });
+  $('app').querySelectorAll('[data-date]').forEach((el) => {
+    el.onchange = () => { f[el.dataset.date] = el.value; render(); };
+  });
+}
+
+const catLabel = (c) => (c.emoji ? c.emoji + ' ' : '') + c.name;
+
+/* ---------- Экраны ---------- */
+
+const SCREENS = {
+  home() {
+    screen(t('appTitle'),
+      '<h2>' + t('thisMonth') + '</h2><div id="sum"></div><div class="stack">' +
+      TYPES.map((type) => '<button class="big ' + type + '" data-add="' + type + '">' + t(type) + '</button>').join('') +
+      '</div><div class="row3">' +
+      ['history', 'analytics', 'settings'].map((s) => '<button data-go="' + s + '">' + t(s) + '</button>').join('') + '</div>');
+    on('[data-add]', (el) => go('pick', { type: el.dataset.add }));
+    on('[data-go]', (el) => go(el.dataset.go));
+    load($('sum'), () => api('getStats', { period: range({ period: 'month' }) }), (s) => { $('sum').innerHTML = summaryHtml(s.totals); });
+  },
+
+  pick(view) {
+    const list = state.categories.filter((c) => c.is_active && c.type === view.type);
+    screen(t(view.type),
+      '<h2>' + t(list.length ? 'chooseCategory' : 'noCategories') + '</h2><div class="grid">' +
+      list.map((c) => '<button data-id="' + esc(c.id) + '">' + esc(catLabel(c)) + '</button>').join('') +
+      '</div><button class="wide" id="newCat">+ ' + t('addCategory') + '</button>');
+    on('[data-id]', (el) => go('form', { type: view.type, category: list.find((c) => c.id === el.dataset.id) }));
+    on('#newCat', () => categoryModal(view.type));
+  },
+
+  form(view) {
+    const today = toIso(new Date());
+    screen(t(view.type) + ' · ' + catLabel(view.category),
+      '<label>' + t('amount') + ', ' + esc(state.settings.currency) + '</label><input id="amount" class="amount" inputmode="decimal" placeholder="0" autocomplete="off">' +
+      '<label>' + t('comment') + ' (' + t('optional') + ')</label><input id="comment" maxlength="200" autocomplete="off">' +
+      '<label>' + t('date') + ': <span id="dateText">' + fmtDate(today) + '</span></label><input id="date" type="date" value="' + today + '">');
+    $('date').onchange = () => { $('dateText').textContent = fmtDate($('date').value); };
+    $('amount').focus();
+    let busy = false;
+    setMain(t('save'), async () => {
+      if (busy) return;
+      const raw = $('amount').value.replace(/\s/g, '').replace(',', '.');
+      if (!/^\d{1,12}(\.\d{1,2})?$/.test(raw) || Number(raw) <= 0) return showError(new Error('bad_amount'));
+      if (!$('date').value) return showError(new Error('bad_date'));
+      const mine = seq;
+      busy = true;
+      setBusy(true);
+      try {
+        await api('addOperation', { type: view.type, category: view.category.name, amount: Number(raw), comment: $('comment').value, date: $('date').value });
+        haptic('success');
+        toast(t('saved'));
+        if (mine === seq) goHome();
+        else if (stack.length === 1) render();
+      } catch (e) {
+        showError(e);
+        if (mine === seq) { busy = false; setBusy(false); }
+      }
+    });
+  },
+
+  history() {
+    const f = state.history;
+    const cats = state.categories.filter((c) => !f.type || c.type === f.type);
+    screen(t('history'),
+      chips([['', t('all')]].concat(TYPES.map((x) => [x, t(x)])), (x) => f.type === x, 'type') +
+      periodHtml(f, ['all', 'today', 'week', 'month', 'custom']) +
+      (cats.length ? '<h2>' + t('categories') + '</h2>' + chips(
+        cats.map((c) => [c.type + '|' + c.name, catLabel(c) + (c.is_active ? '' : ' (' + t('deletedMark') + ')')]),
+        (k) => f.categories.includes(k), 'cat') : '') +
+      '<div id="result"></div>');
+    on('[data-type]', (el) => { f.type = el.dataset.type; f.categories = []; render(); });
+    on('[data-cat]', (el) => {
+      const k = el.dataset.cat;
+      f.categories = f.categories.includes(k) ? f.categories.filter((x) => x !== k) : f.categories.concat(k);
+      render();
+    });
+    bindPeriod(f);
+
+    const filters = Object.assign({ type: f.type, categories: f.categories }, range(f));
+    const emoji = {};
+    state.categories.forEach((c) => { emoji[c.type + '|' + c.name] = c.emoji; });
+    const rowHtml = (o) => '<div class="item"><div class="info">' + esc(catLabel({ name: o.category, emoji: emoji[o.type + '|' + o.category] })) +
+      '<small>' + fmtDate(o.date) + (o.comment ? ' · ' + esc(o.comment) : '') + '</small></div><div class="sum ' + o.type + '">' +
+      (o.type === 'expense' ? '−' : o.type === 'income' ? '+' : '') + money(o.amount) + '</div></div>';
+
+    load($('result'), () => api('getOperations', { filters: filters }), (data) => {
+      let shown = data.items.length;
+      $('result').innerHTML = summaryHtml(data.totals) + '<h2>' + t('found') + ': ' + data.count + '</h2><div id="rows">' +
+        (data.items.map(rowHtml).join('') || '<div class="empty">' + t('empty') + '</div>') +
+        '</div><button class="wide" id="more">' + t('more') + '</button>';
+      $('more').hidden = shown >= data.count;
+      on('#more', async (btn) => {
+        const mine = seq;
+        btn.disabled = true;
+        try {
+          const next = await api('getOperations', { filters: Object.assign({ offset: shown }, filters) });
+          if (mine !== seq) return;
+          shown += next.items.length;
+          $('rows').insertAdjacentHTML('beforeend', next.items.map(rowHtml).join(''));
+          btn.hidden = shown >= next.count || !next.items.length;
+        } catch (e) { showError(e); }
+        btn.disabled = false;
+      });
+    });
+  },
+
+  analytics() {
+    const f = state.analytics;
+    screen(t('analytics'), periodHtml(f, ['today', 'week', 'month', 'all', 'custom']) + '<div id="result"></div>');
+    bindPeriod(f);
+    load($('result'), () => api('getStats', { period: range(f) }), drawStats);
+  },
+
+  settings() {
+    const s = state.settings;
+    screen(t('settings'),
+      '<label>' + t('language') + '</label>' + chips([['ru', 'Русский'], ['en', 'English']], (l) => s.lang === l, 'lang') +
+      '<label>' + t('currency') + '</label><input id="currency" maxlength="8" value="' + esc(s.currency) + '">' +
+      '<button class="wide primary" id="saveCur">' + t('save') + '</button>' +
+      TYPES.map((type) => '<h2>' + t('categories') + ': ' + t(PLURAL[type]) + '</h2>' +
+        state.categories.filter((c) => c.is_active && c.type === type).map((c) =>
+          '<div class="item"><div class="info">' + esc(catLabel(c)) + '</div>' +
+          '<button data-rename="' + esc(c.id) + '" aria-label="' + t('rename') + '">✏️</button>' +
+          '<button data-remove="' + esc(c.id) + '" aria-label="' + t('remove') + '">🗑</button></div>').join('') +
+        '<button class="wide" data-new="' + type + '">+ ' + t('add') + '</button>').join(''));
+    const byId = (id) => state.categories.find((c) => c.id === id);
+    on('[data-lang]', (el) => saveSettings({ lang: el.dataset.lang }, el));
+    on('#saveCur', (el) => saveSettings({ currency: $('currency').value }, el));
+    on('[data-new]', (el) => categoryModal(el.dataset.new));
+    on('[data-rename]', (el) => { const c = byId(el.dataset.rename); categoryModal(c.type, c); });
+    on('[data-remove]', (el) => {
+      const c = byId(el.dataset.remove);
+      modal('<p>' + esc(t('confirmDelete').replace('{name}', () => c.name)) + '</p>', t('remove'), async () => {
+        state.categories = await api('deleteCategory', { id: c.id });
+        state.history.categories = [];
+      });
+    });
+  }
+};
+
+async function saveSettings(patch, button) {
+  button.disabled = true;
+  try {
+    state.settings = await api('updateSettings', patch);
+    haptic('success');
+    toast(t('saved'));
+    if (stack[stack.length - 1].name === 'settings') render();
+  } catch (e) {
+    showError(e);
+    button.disabled = false;
+  }
+}
+
+/* Собственное модальное окно: prompt/confirm в webview Telegram работают ненадёжно */
+function modal(body, okText, onOk) {
+  const el = $('modal');
+  el.innerHTML = '<form>' + body + '<div class="actions"><button type="button" data-cancel>' + t('cancel') +
+    '</button><button class="primary">' + esc(okText) + '</button></div></form>';
+  el.hidden = false;
+  on('[data-cancel]', () => { el.hidden = true; }, el);
+  el.querySelector('form').onsubmit = async (event) => {
+    event.preventDefault();
+    haptic();
+    const ok = el.querySelector('.primary');
+    ok.disabled = true;
+    const mine = seq;
+    try {
+      await onOk();
+      haptic('success');
+      if (mine === seq) render();
+    } catch (e) {
+      showError(e);
+      ok.disabled = false;
+    }
+  };
+}
+
+function categoryModal(type, cat) {
+  modal('<label>' + t('name') + '</label><input id="catName" maxlength="40" value="' + esc(cat ? cat.name : '') + '">' +
+    '<label>' + t('emoji') + ' (' + t('optional') + ')</label><input id="catEmoji" maxlength="16" value="' + esc(cat ? cat.emoji : '') + '">',
+    t(cat ? 'save' : 'add'), async () => {
+      const data = { name: $('catName').value, emoji: $('catEmoji').value };
+      state.categories = cat
+        ? await api('renameCategory', Object.assign({ id: cat.id }, data))
+        : await api('addCategory', Object.assign({ type: type }, data));
+      state.history.categories = [];
+    });
+  $('catName').focus();
+}
+
+function drawStats(s) {
+  $('result').innerHTML = summaryHtml(s.totals) +
+    '<div class="card"><small>' + t('savingsAll') + '</small><br><b class="saving">' + money(s.savingsAllTime) + '</b></div>' +
+    '<h2>' + t('byCategory') + '</h2>' +
+    (s.byCategory.length
+      ? '<div class="chart"><canvas id="pie"></canvas></div>' + s.byCategory.map((c) =>
+        '<div class="item"><div class="info">' + esc(catLabel(c)) + '</div><div class="sum">' + money(c.amount) + '</div></div>').join('')
+      : '<div class="empty">' + t('empty') + '</div>') +
+    '<h2>' + t('dynamics') + '</h2>' +
+    (s.daily.length ? '<div class="chart"><canvas id="line"></canvas></div>' : '<div class="empty">' + t('empty') + '</div>');
+  if (!window.Chart) return toast(t('chartError'));
+  const css = getComputedStyle(document.documentElement);
+  const color = (name) => css.getPropertyValue(name).trim();
+  Chart.defaults.color = color('--hint');
+  const base = { responsive: true, maintainAspectRatio: false };
+  const tooltip = (label) => ({ callbacks: { label: label } });
+  if (s.byCategory.length) {
+    charts.push(new Chart($('pie'), {
+      type: 'pie',
+      data: { labels: s.byCategory.map(catLabel), datasets: [{ data: s.byCategory.map((c) => c.amount), backgroundColor: s.byCategory.map((c, i) => COLORS[i % COLORS.length]), borderWidth: 0 }] },
+      options: Object.assign({ plugins: { legend: { position: 'bottom' }, tooltip: tooltip((c) => c.label + ': ' + money(c.raw)) } }, base)
+    }));
+  }
+  if (s.daily.length) {
+    charts.push(new Chart($('line'), {
+      type: 'line',
+      data: {
+        labels: s.daily.map((d) => fmtDate(d.date)),
+        datasets: TYPES.map((type) => ({ label: t(PLURAL[type]), data: s.daily.map((d) => d[type]), borderColor: color('--' + type), backgroundColor: color('--' + type), tension: 0, pointRadius: s.daily.length > 40 ? 0 : 3 }))
+      },
+      options: Object.assign({
+        interaction: { mode: 'index', intersect: false },
+        scales: { y: { beginAtZero: true }, x: { ticks: { maxTicksLimit: 6, callback: function (v) { return this.getLabelForValue(v).slice(0, 5); } } } },
+        plugins: { legend: { position: 'bottom' }, tooltip: tooltip((c) => c.dataset.label + ': ' + money(c.raw)) }
+      }, base)
+    }));
+  }
+}
+
+/* ---------- Запуск ---------- */
+
+/* Telegram кладёт initData и тему в #fragment верхней страницы, а код живёт во вложенном iframe */
+function readHash() {
+  return new Promise((resolve) => {
+    if (window.google && google.script && google.script.url) google.script.url.getLocation((loc) => resolve(loc.hash || ''));
+    else resolve(location.hash.slice(1));
+  });
+}
+
+/* Фрагмент может прийти как закодированным, так и уже раскодированным: поддерживаем оба вида */
+function extractInitData(hash) {
+  const encoded = new URLSearchParams(hash).get('tgWebAppData') || '';
+  if (/(^|&)hash=/.test(encoded)) return encoded;
+  const decoded = /(?:^|&)tgWebAppData=([\s\S]*?)(?=&tgWebApp|$)/.exec(hash);
+  return decoded ? decoded[1] : '';
+}
+
+/* Только длины и имена полей, без значений: эту строку безопасно прислать в чат */
+function diagnostics(hash) {
+  const names = (text) => text.split('&').map((p) => (/^([A-Za-z_]{1,30})=/.exec(p) || [])[1]).filter(Boolean).join(',') || '-';
+  return 'v2 · hash ' + hash.length + ': ' + names(hash) + ' · initData ' + state.initData.length + ': ' + names(state.initData);
+}
+
+function applyTheme(theme) {
+  const root = document.documentElement;
+  Object.keys(theme || {}).forEach((k) => root.style.setProperty('--tg-theme-' + k.replace(/_/g, '-'), theme[k]));
+  const hex = /^#([0-9a-f]{6})$/i.exec((theme || {}).bg_color || '');
+  if (hex) {
+    const n = parseInt(hex[1], 16);
+    root.style.colorScheme = ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 < 128 ? 'dark' : 'light';
+  } else {
+    root.style.colorScheme = 'light dark';
+  }
+}
+
+function loadScript(src) {
+  return new Promise((resolve) => {
+    const el = document.createElement('script');
+    el.src = src;
+    el.onload = el.onerror = resolve;
+    document.head.appendChild(el);
+    setTimeout(resolve, 5000);
+  });
+}
+
+function connectTelegram() {
+  tg = window.Telegram && window.Telegram.WebApp;
+  if (!tg) return;
+  tg.onEvent('themeChanged', () => {
+    applyTheme(tg.themeParams);
+    if (nativeUi) return;
+    nativeUi = true;
+    tg.BackButton.onClick(back);
+    tg.MainButton.onClick(runMain);
+    drawChrome();
+  });
+  tg.ready();
+  tg.expand();
+  if (window.Telegram.WebView) window.Telegram.WebView.postEvent('web_app_request_theme');
+}
+
+async function start() {
+  const hash = (await readHash()).replace(/^#/, '');
+  const params = new URLSearchParams(hash);
+  state.initData = extractInitData(hash);
+  try { applyTheme(JSON.parse(params.get('tgWebAppThemeParams'))); } catch (e) { applyTheme(); }
+  /* Передаём параметры запуска библиотеке Telegram до её загрузки */
+  try { if (hash) location.hash = hash; } catch (e) { console.warn(e); }
+  await loadScript('https://telegram.org/js/telegram-web-app.js');
+  if (!state.initData && window.Telegram) state.initData = window.Telegram.WebApp.initData;
+  state.diag = diagnostics(hash);
+  connectTelegram();
+  boot();
+}
+
+function boot() {
+  load($('app'), () => Promise.all([api('getSettings'), api('getCategories')]), (data) => {
+    state.settings = data[0];
+    state.categories = data[1];
+    render();
+  });
+}
+
+$('backBtn').onclick = () => { haptic(); back(); };
+$('mainBtn').onclick = runMain;
+start();
+})();
+</script>
+
+</body>
+</html>
