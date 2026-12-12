@@ -36,7 +36,10 @@ button:disabled { opacity: .5; }
 input { width: 100%; min-height: 48px; border: 1px solid transparent; border-radius: 12px; background: var(--card); padding: 10px 14px; outline: 0; }
 input:focus { border-color: var(--accent); }
 label { display: block; margin: 14px 0 6px; color: var(--hint); font-size: 14px; }
-.amount { font-size: 32px; font-weight: 600; text-align: center; }
+.amount { font-size: 32px; font-weight: 600; text-align: center; font-feature-settings: "zero" 0, "ss01" 0; font-variant-numeric: normal; }
+/* iOS даёт полю даты собственную ширину и выталкивает его за экран */
+input[type=date] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; text-align: left; }
+.dates > div { min-width: 0; }
 .card { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
 .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .summary small { display: block; color: var(--hint); }
@@ -71,9 +74,7 @@ button.active, .primary { background: var(--accent); color: var(--accent-text); 
 @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-</head>
-<body>
+</head><body>
   <header id="header">
     <button id="backBtn" class="back" hidden>‹</button>
     <h1 id="title"></h1>
@@ -83,6 +84,7 @@ button.active, .primary { background: var(--accent); color: var(--accent-text); 
   <div id="toast" hidden></div>
   <div id="modal" hidden></div>
   <script>
+    /* ВСТАВЬТЕ СЮДА адрес вашего развертывания Apps Script (заканчивается на /exec) */
     window.API_URL = "https://script.google.com/macros/s/AKfycbwKLhiGYW4-2easlbvVBPCkl6jQ5jxapMvjoQQXirhDvqsZNGsRDSLQjM9Yx1CL1FlqPA/exec";
   </script>
 <script>
@@ -132,6 +134,7 @@ const I18N = {
 
 const TYPES = ['expense', 'income', 'saving'];
 const PLURAL = { expense: 'expenses', income: 'incomes', saving: 'savings' };
+const CHART_URL = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
 const COLORS = ['#e5484d', '#f76b15', '#ffc53d', '#30a46c', '#12a594', '#3b82f6', '#6e56cf', '#d6409f', '#8d8d8d', '#a18072'];
 
 const state = {
@@ -328,7 +331,13 @@ const SCREENS = {
       ['history', 'analytics', 'settings'].map((s) => '<button data-go="' + s + '">' + t(s) + '</button>').join('') + '</div>');
     on('[data-add]', (el) => go('pick', { type: el.dataset.add }));
     on('[data-go]', (el) => go(el.dataset.go));
-    load($('sum'), () => api('getStats', { period: range({ period: 'month' }) }), (s) => { $('sum').innerHTML = summaryHtml(s.totals); });
+    /* Первое открытие: сводка уже пришла вместе с настройками */
+    if (state.homeStats) {
+      $('sum').innerHTML = summaryHtml(state.homeStats.totals);
+      state.homeStats = null;
+    } else {
+      load($('sum'), () => api('getStats', { period: range({ period: 'month' }) }), (s) => { $('sum').innerHTML = summaryHtml(s.totals); });
+    }
   },
 
   pick(view) {
@@ -344,7 +353,7 @@ const SCREENS = {
   form(view) {
     const today = toIso(new Date());
     screen(t(view.type) + ' · ' + catLabel(view.category),
-      '<label>' + t('amount') + ', ' + esc(state.settings.currency) + '</label><input id="amount" class="amount" inputmode="decimal" placeholder="0" autocomplete="off">' +
+      '<label>' + t('amount') + ', ' + esc(state.settings.currency) + '</label><input id="amount" class="amount" inputmode="decimal" autocomplete="off">' +
       '<label>' + t('comment') + ' (' + t('optional') + ')</label><input id="comment" maxlength="200" autocomplete="off">' +
       '<label>' + t('date') + ': <span id="dateText">' + fmtDate(today) + '</span></label><input id="date" type="date" value="' + today + '">');
     $('date').onchange = () => { $('dateText').textContent = fmtDate($('date').value); };
@@ -511,7 +520,16 @@ function drawStats(s) {
       : '<div class="empty">' + t('empty') + '</div>') +
     '<h2>' + t('dynamics') + '</h2>' +
     (s.daily.length ? '<div class="chart"><canvas id="line"></canvas></div>' : '<div class="empty">' + t('empty') + '</div>');
-  if (!window.Chart) return toast(t('chartError'));
+  /* Chart.js грузим только когда открыта «Аналитика» */
+  const mine = seq;
+  (window.Chart ? Promise.resolve() : loadScript(CHART_URL)).then(() => {
+    if (mine !== seq) return;
+    if (!window.Chart) return toast(t('chartError'));
+    drawCharts(s);
+  });
+}
+
+function drawCharts(s) {
   const css = getComputedStyle(document.documentElement);
   const color = (name) => css.getPropertyValue(name).trim();
   Chart.defaults.color = color('--hint');
@@ -617,9 +635,10 @@ async function start() {
 }
 
 function boot() {
-  load($('app'), () => Promise.all([api('getSettings'), api('getCategories')]), (data) => {
-    state.settings = data[0];
-    state.categories = data[1];
+  load($('app'), () => api('getInit', { period: range({ period: 'month' }) }), (data) => {
+    state.settings = data.settings;
+    state.categories = data.categories;
+    state.homeStats = data.stats;
     render();
   });
 }
