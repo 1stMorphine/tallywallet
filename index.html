@@ -3,81 +3,295 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>Finance</title>
+<title>TALLY Wallet</title>
 <style>
 :root {
-  --bg: var(--tg-theme-bg-color, #fff);
-  --card: var(--tg-theme-secondary-bg-color, #f0f2f5);
-  --text: var(--tg-theme-text-color, #111);
-  --hint: var(--tg-theme-hint-color, #7d8790);
-  --accent: var(--tg-theme-button-color, #2481cc);
-  --accent-text: var(--tg-theme-button-text-color, #fff);
-  --danger: var(--tg-theme-destructive-text-color, #e5484d);
-  --income: #30a46c; --expense: #e5484d; --saving: #3b82f6;
+  /* Фирменная палитра на базе логотипа и PANTONE 14-4812 Aqua Splash */
+  --aqua: #85CED1;
+  --aqua-glow: rgba(133, 206, 209, 0.22);
+  --aqua-border: rgba(133, 206, 209, 0.24);
+  --teal-deep: #0D3B43;
+  --teal-mid: #175963;
+  --bg: #141617;
+  --card: #1D2224;
+  --card-hover: #252B2E;
+  --text: #F3F7F7;
+  --text-on-aqua: #0B191B;
+  --hint: #87989B;
+  --accent: #85CED1;
+  --accent-text: #0B191B;
+  --danger: #F87171;
+  --income: #34D399;
+  --expense: #F87171;
+  --saving: #85CED1;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: var(--tg-theme-bg-color, #17212b);
-    --card: var(--tg-theme-secondary-bg-color, #232e3c);
-    --text: var(--tg-theme-text-color, #f5f5f5);
-  }
-}
+
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
-body { margin: 0; padding: 0 16px 96px; background: var(--bg); color: var(--text); font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-header { display: flex; align-items: center; gap: 8px; min-height: 56px; }
-h1 { font-size: 20px; margin: 0; }
-h2 { font-size: 13px; text-transform: uppercase; color: var(--hint); margin: 20px 0 8px; }
+
+body {
+  margin: 0;
+  padding: 0 16px 96px;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+
+/* Шапка */
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 60px;
+  padding: 6px 0;
+}
+.header-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+h1 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--hint); margin: 20px 0 10px; }
+
+/* Логотип в шапке */
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--teal-deep), var(--teal-mid));
+  border: 1px solid var(--aqua-border);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+.brand-name { display: flex; flex-direction: column; line-height: 1.05; }
+.brand-name strong { font-size: 17px; font-weight: 800; letter-spacing: 0.06em; color: #fff; }
+.brand-name span { font-size: 10px; font-weight: 600; letter-spacing: 0.24em; color: var(--aqua); margin-top: 2px; }
+
+/* Кнопки и инпуты */
 button, input, select { font: inherit; color: inherit; }
-button { min-height: 44px; border: 0; border-radius: 12px; background: var(--card); padding: 8px 14px; cursor: pointer; }
-button:active { opacity: .7; }
-button:disabled { opacity: .5; }
-.back { width: 44px; padding: 0; font-size: 28px; line-height: 1; }
-input { width: 100%; min-height: 48px; border: 1px solid transparent; border-radius: 12px; background: var(--card); padding: 10px 14px; outline: 0; }
-input:focus { border-color: var(--accent); }
-label { display: block; margin: 14px 0 6px; color: var(--hint); font-size: 14px; }
-.amount { font-size: 32px; font-weight: 600; text-align: center; font-feature-settings: "zero" 0, "ss01" 0; font-variant-numeric: normal; }
-/* iOS даёт полю даты собственную ширину и выталкивает его за экран */
+button {
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: var(--card);
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+button:active { transform: scale(0.97); opacity: 0.85; }
+button:disabled { opacity: 0.45; pointer-events: none; }
+
+.icon-btn {
+  width: 40px; height: 40px; min-height: 40px; padding: 0;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--text);
+}
+.icon-btn svg { width: 20px; height: 20px; }
+
+input {
+  width: 100%; min-height: 48px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: var(--card);
+  padding: 10px 14px;
+  outline: 0;
+}
+input:focus { border-color: var(--aqua); }
+label { display: block; margin: 14px 0 6px; color: var(--hint); font-size: 13px; }
+.amount { font-size: 34px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
 input[type=date] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; text-align: left; }
 .dates > div { min-width: 0; }
-.card { background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 12px; }
+
+/* Карточки */
+.card {
+  background: var(--card);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 18px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+/* Главная Hero-карточка в стиле логотипа */
+.hero-card {
+  background: linear-gradient(145deg, var(--teal-deep) 0%, #114750 55%, var(--teal-mid) 100%);
+  border: 1px solid var(--aqua-border);
+  border-radius: 22px;
+  padding: 20px;
+  margin-top: 8px;
+  margin-bottom: 16px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(133, 206, 209, 0.25);
+  position: relative;
+  overflow: hidden;
+}
+.hero-card::after {
+  content: "";
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 130px; height: 130px;
+  background: radial-gradient(circle, rgba(133, 206, 209, 0.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.hero-period {
+  font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--aqua); background: rgba(133, 206, 209, 0.12);
+  padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(133, 206, 209, 0.2);
+}
+.hero-net-label { font-size: 13px; color: rgba(243, 247, 247, 0.72); margin-top: 6px; }
+.hero-net-value {
+  font-size: 32px; font-weight: 700; letter-spacing: -0.02em;
+  color: #fff; margin: 2px 0 18px; font-variant-numeric: tabular-nums;
+}
+.hero-net-value.neg { color: #FCA5A5; }
+.hero-metrics {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  padding-top: 14px; border-top: 1px solid rgba(133, 206, 209, 0.16);
+}
+.hero-metric small { display: block; font-size: 11px; color: rgba(243, 247, 247, 0.65); margin-bottom: 3px; }
+.hero-metric b { font-size: 14px; font-weight: 600; display: block; word-break: break-word; font-variant-numeric: tabular-nums; }
+
+/* Обычная сводка для Аналитики и Истории */
 .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.summary small { display: block; color: var(--hint); }
-.summary b { font-size: 19px; word-break: break-word; }
-.income { color: var(--income); } .expense { color: var(--expense); } .saving { color: var(--saving); }
-.stack { display: grid; gap: 10px; }
-.big { min-height: 68px; font-size: 20px; font-weight: 600; color: #fff; }
-.big.expense { background: var(--expense); } .big.income { background: var(--income); } .big.saving { background: var(--saving); }
-.row3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-.row3 button { padding: 8px 4px; font-size: 14px; }
+.summary small { display: block; color: var(--hint); font-size: 12px; }
+.summary b { font-size: 18px; word-break: break-word; font-variant-numeric: tabular-nums; }
+.income { color: var(--income); }
+.expense { color: var(--expense); }
+.saving { color: var(--saving); }
+
+/* Ряд быстрых действий на главном экране */
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.qa-btn {
+  background: var(--card);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 18px;
+  padding: 14px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 88px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.qa-icon {
+  width: 38px; height: 38px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+}
+.qa-icon svg { width: 20px; height: 20px; }
+.qa-btn.expense .qa-icon { background: rgba(248, 113, 113, 0.14); color: var(--expense); }
+.qa-btn.income .qa-icon { background: rgba(52, 211, 153, 0.14); color: var(--income); }
+.qa-btn.saving {
+  background: linear-gradient(180deg, rgba(133, 206, 209, 0.14) 0%, var(--card) 100%);
+  border-color: var(--aqua-border);
+}
+.qa-btn.saving .qa-icon {
+  background: var(--aqua);
+  color: var(--text-on-aqua);
+  box-shadow: 0 4px 12px var(--aqua-glow);
+}
+
+/* Нижние карточки разделов на главном экране */
+.nav-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 6px;
+}
+.nav-card {
+  background: var(--card);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  min-height: 58px;
+}
+.nav-card-icon {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: rgba(133, 206, 209, 0.1);
+  color: var(--aqua);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.nav-card-icon svg { width: 18px; height: 18px; }
+.nav-card strong { display: block; font-size: 14px; font-weight: 600; }
+.nav-card small { display: block; font-size: 11px; color: var(--hint); }
+
+/* Остальные экраны */
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.grid button { min-height: 60px; word-break: break-word; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-.chips button { border-radius: 22px; font-size: 14px; }
-button.active, .primary { background: var(--accent); color: var(--accent-text); }
+.grid button { min-height: 60px; word-break: break-word; border: 1px solid rgba(255, 255, 255, 0.05); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.chips button { border-radius: 22px; font-size: 13px; padding: 6px 14px; min-height: 36px; border: 1px solid rgba(255, 255, 255, 0.06); }
+button.active, .primary {
+  background: var(--aqua);
+  color: var(--text-on-aqua);
+  font-weight: 600;
+  border-color: var(--aqua);
+}
 .dates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-.item { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--card); min-height: 52px; }
+.item { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); min-height: 54px; }
 .item .info { flex: 1; min-width: 0; word-break: break-word; }
-.item small { display: block; color: var(--hint); }
-.item .sum { font-weight: 600; white-space: nowrap; }
-.item button { min-width: 44px; }
+.item small { display: block; color: var(--hint); font-size: 12px; }
+.item .sum { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.item button { min-width: 40px; min-height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.item button svg { width: 17px; height: 17px; color: var(--hint); }
 .danger { color: var(--danger); }
-.empty { text-align: center; color: var(--hint); padding: 24px 0; }
-.wide { width: 100%; margin-top: 12px; }
-.chart { position: relative; height: 280px; }
-.main-btn { position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); min-height: 52px; background: var(--accent); color: var(--accent-text); font-weight: 600; }
-#toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #222e; color: #fff; padding: 12px 20px; border-radius: 24px; z-index: 20; max-width: 90%; text-align: center; }
-#modal { position: fixed; inset: 0; background: #0008; display: flex; align-items: flex-start; justify-content: center; padding: 60px 16px; z-index: 10; }
-#modal form { width: 100%; max-width: 420px; background: var(--bg); border-radius: 16px; padding: 16px; }
+.empty { text-align: center; color: var(--hint); padding: 28px 0; font-size: 14px; }
+.wide { width: 100%; margin-top: 12px; border: 1px solid rgba(255, 255, 255, 0.06); }
+.chart { position: relative; height: 260px; }
+
+.main-btn {
+  position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
+  min-height: 52px; background: var(--aqua); color: var(--text-on-aqua);
+  font-weight: 700; border-radius: 16px;
+  box-shadow: 0 8px 24px var(--aqua-glow);
+}
+#toast {
+  position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%);
+  background: #232A2D; color: #fff; border: 1px solid var(--aqua-border);
+  padding: 11px 20px; border-radius: 24px; z-index: 20; max-width: 90%;
+  text-align: center; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+#modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(4px); display: flex; align-items: flex-start; justify-content: center; padding: 60px 16px; z-index: 10; }
+#modal form { width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--aqua-border); border-radius: 20px; padding: 18px; }
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
-.spinner { width: 32px; height: 32px; margin: 40px auto; border: 3px solid var(--card); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+.spinner { width: 32px; height: 32px; margin: 40px auto; border: 3px solid rgba(133, 206, 209, 0.15); border-top-color: var(--aqua); border-radius: 50%; animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 </style>
-
-</head><body>
+</head>
+<body>
   <header id="header">
-    <button id="backBtn" class="back" hidden>‹</button>
-    <h1 id="title"></h1>
+    <div class="header-left">
+      <button id="backBtn" class="icon-btn" hidden aria-label="Назад">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div id="brandLogo" class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#85CED1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+          </svg>
+        </div>
+        <div class="brand-name">
+          <strong>TALLY</strong>
+          <span>WALLET</span>
+        </div>
+      </div>
+      <h1 id="title" hidden></h1>
+    </div>
+    <button id="settingsBtn" class="icon-btn" aria-label="Настройки">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
   </header>
   <main id="app"><div class="spinner"></div></main>
   <button id="mainBtn" class="main-btn" hidden></button>
@@ -93,9 +307,9 @@ button.active, .primary { background: var(--accent); color: var(--accent-text); 
 
 const I18N = {
   ru: {
-    appTitle: 'Мои финансы', expense: 'Расход', income: 'Доход', saving: 'Накопление',
+    appTitle: 'TALLY Wallet', expense: 'Расход', income: 'Доход', saving: 'Накопление',
     expenses: 'Расходы', incomes: 'Доходы', savings: 'Накопления', net: 'Чистый поток', thisMonth: 'Этот месяц',
-    history: 'История', analytics: 'Аналитика', settings: 'Настройки',
+    history: 'История', historySub: 'Все операции', analytics: 'Аналитика', analyticsSub: 'Графики и доли', settings: 'Настройки',
     chooseCategory: 'Выберите категорию', noCategories: 'Категорий пока нет', addCategory: 'Добавить категорию',
     amount: 'Сумма', comment: 'Комментарий', optional: 'необязательно', date: 'Дата', save: 'Сохранить', saved: 'Сохранено',
     all: 'Все', today: 'Сегодня', week: 'Неделя', month: 'Месяц', custom: 'Период', from: 'С', to: 'По',
@@ -112,9 +326,9 @@ const I18N = {
     err_bad_currency: 'Символ валюты: от 1 до 8 знаков', err_network: 'Нет связи с сервером', err_server_error: 'Ошибка сервера'
   },
   en: {
-    appTitle: 'My finances', expense: 'Expense', income: 'Income', saving: 'Saving',
+    appTitle: 'TALLY Wallet', expense: 'Expense', income: 'Income', saving: 'Saving',
     expenses: 'Expenses', incomes: 'Income', savings: 'Savings', net: 'Net flow', thisMonth: 'This month',
-    history: 'History', analytics: 'Analytics', settings: 'Settings',
+    history: 'History', historySub: 'All operations', analytics: 'Analytics', analyticsSub: 'Charts & share', settings: 'Settings',
     chooseCategory: 'Choose a category', noCategories: 'No categories yet', addCategory: 'Add category',
     amount: 'Amount', comment: 'Comment', optional: 'optional', date: 'Date', save: 'Save', saved: 'Saved',
     all: 'All', today: 'Today', week: 'Week', month: 'Month', custom: 'Custom', from: 'From', to: 'To',
@@ -132,10 +346,20 @@ const I18N = {
   }
 };
 
+const SVG = {
+  expense: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>',
+  income: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>',
+  saving: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
+  history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  analytics: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
+  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>'
+};
+
 const TYPES = ['expense', 'income', 'saving'];
 const PLURAL = { expense: 'expenses', income: 'incomes', saving: 'savings' };
 const CHART_URL = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
-const COLORS = ['#e5484d', '#f76b15', '#ffc53d', '#30a46c', '#12a594', '#3b82f6', '#6e56cf', '#d6409f', '#8d8d8d', '#a18072'];
+const COLORS = ['#85CED1', '#F87171', '#34D399', '#FBBF24', '#60A5FA', '#A78BFA', '#F472B6', '#2DD4BF', '#94A3B8', '#FB923C'];
 
 const state = {
   initData: '', settings: { lang: 'ru', currency: '₽' }, categories: [],
@@ -143,7 +367,6 @@ const state = {
   analytics: { period: 'month', from: '', to: '' }
 };
 let tg = null;
-/* true, только если Telegram отвечает на события: внутри iframe Apps Script это не гарантировано */
 let nativeUi = false;
 let stack = [{ name: 'home' }];
 let seq = 0;
@@ -182,7 +405,6 @@ function range(f) {
 async function api(action, payload) {
   let json;
   try {
-    /* Строковое тело уходит как text/plain: без CORS preflight, который Apps Script не поддерживает */
     const res = await fetch(window.API_URL, { method: 'POST', body: JSON.stringify({ initData: state.initData, action: action, payload: payload || {} }) });
     json = await res.json();
   } catch (e) {
@@ -225,13 +447,21 @@ function setBusy(busy) {
 }
 
 function drawChrome() {
-  const canBack = stack.length > 1;
-  $('backBtn').hidden = nativeUi || !canBack;
+  const isHome = stack.length === 1;
+  $('brandLogo').hidden = !isHome;
+  $('title').hidden = isHome;
+  $('settingsBtn').hidden = !isHome;
+  $('backBtn').hidden = nativeUi || isHome;
   $('mainBtn').hidden = nativeUi || !mainAction;
   if (mainAction) $('mainBtn').textContent = mainAction.text;
   if (!nativeUi) return;
-  if (canBack) tg.BackButton.show(); else tg.BackButton.hide();
-  if (mainAction) tg.MainButton.setText(mainAction.text).show(); else tg.MainButton.hide();
+  if (!isHome) tg.BackButton.show(); else tg.BackButton.hide();
+  if (mainAction) {
+    tg.MainButton.setParams({ color: '#85CED1', text_color: '#0B191B' });
+    tg.MainButton.setText(mainAction.text).show();
+  } else {
+    tg.MainButton.hide();
+  }
 }
 
 function runMain() {
@@ -268,7 +498,6 @@ function on(selector, handler, root) {
   });
 }
 
-/* Загружает данные в контейнер; ответ устаревшего запроса игнорируется */
 async function load(target, request, draw) {
   const mine = seq;
   const token = target.token = (target.token || 0) + 1;
@@ -284,6 +513,21 @@ async function load(target, request, draw) {
       '<br><button class="wide">' + t('retry') + '</button></div>';
     target.querySelector('button').onclick = () => load(target, request, draw);
   }
+}
+
+/* Новая Hero-карточка для главного экрана */
+function heroSummaryHtml(totals) {
+  const netClass = totals.net < 0 ? ' neg' : '';
+  return '<div class="hero-card">' +
+    '<div class="hero-top"><span class="hero-period">' + t('thisMonth') + '</span></div>' +
+    '<div class="hero-net-label">' + t('net') + '</div>' +
+    '<div class="hero-net-value' + netClass + '">' + money(totals.net) + '</div>' +
+    '<div class="hero-metrics">' +
+      '<div class="hero-metric"><small>' + t('incomes') + '</small><b class="income">' + money(totals.income) + '</b></div>' +
+      '<div class="hero-metric"><small>' + t('expenses') + '</small><b class="expense">' + money(totals.expense) + '</b></div>' +
+      '<div class="hero-metric"><small>' + t('savings') + '</small><b class="saving">' + money(totals.saving) + '</b></div>' +
+    '</div>' +
+  '</div>';
 }
 
 function summaryHtml(totals) {
@@ -325,18 +569,28 @@ const catLabel = (c) => (c.emoji ? c.emoji + ' ' : '') + c.name;
 const SCREENS = {
   home() {
     screen(t('appTitle'),
-      '<h2>' + t('thisMonth') + '</h2><div id="sum"></div><div class="stack">' +
-      TYPES.map((type) => '<button class="big ' + type + '" data-add="' + type + '">' + t(type) + '</button>').join('') +
-      '</div><div class="row3">' +
-      ['history', 'analytics', 'settings'].map((s) => '<button data-go="' + s + '">' + t(s) + '</button>').join('') + '</div>');
+      '<div id="sum"></div>' +
+      '<div class="quick-actions">' +
+        TYPES.map((type) =>
+          '<button class="qa-btn ' + type + '" data-add="' + type + '">' +
+            '<div class="qa-icon">' + SVG[type] + '</div>' +
+            '<span>' + t(type) + '</span>' +
+          '</button>').join('') +
+      '</div>' +
+      '<div class="nav-cards">' +
+        ['history', 'analytics'].map((s) =>
+          '<button class="nav-card" data-go="' + s + '">' +
+            '<div class="nav-card-icon">' + SVG[s] + '</div>' +
+            '<div><strong>' + t(s) + '</strong><small>' + t(s + 'Sub') + '</small></div>' +
+          '</button>').join('') +
+      '</div>');
     on('[data-add]', (el) => go('pick', { type: el.dataset.add }));
     on('[data-go]', (el) => go(el.dataset.go));
-    /* Первое открытие: сводка уже пришла вместе с настройками */
     if (state.homeStats) {
-      $('sum').innerHTML = summaryHtml(state.homeStats.totals);
+      $('sum').innerHTML = heroSummaryHtml(state.homeStats.totals);
       state.homeStats = null;
     } else {
-      load($('sum'), () => api('getStats', { period: range({ period: 'month' }) }), (s) => { $('sum').innerHTML = summaryHtml(s.totals); });
+      load($('sum'), () => api('getStats', { period: range({ period: 'month' }) }), (s) => { $('sum').innerHTML = heroSummaryHtml(s.totals); });
     }
   },
 
@@ -442,8 +696,8 @@ const SCREENS = {
       TYPES.map((type) => '<h2>' + t('categories') + ': ' + t(PLURAL[type]) + '</h2>' +
         state.categories.filter((c) => c.is_active && c.type === type).map((c) =>
           '<div class="item"><div class="info">' + esc(catLabel(c)) + '</div>' +
-          '<button data-rename="' + esc(c.id) + '" aria-label="' + t('rename') + '">✏️</button>' +
-          '<button data-remove="' + esc(c.id) + '" aria-label="' + t('remove') + '">🗑</button></div>').join('') +
+          '<button data-rename="' + esc(c.id) + '" aria-label="' + t('rename') + '">' + SVG.edit + '</button>' +
+          '<button data-remove="' + esc(c.id) + '" aria-label="' + t('remove') + '">' + SVG.trash + '</button></div>').join('') +
         '<button class="wide" data-new="' + type + '">+ ' + t('add') + '</button>').join(''));
     const byId = (id) => state.categories.find((c) => c.id === id);
     on('[data-lang]', (el) => saveSettings({ lang: el.dataset.lang }, el));
@@ -473,7 +727,6 @@ async function saveSettings(patch, button) {
   }
 }
 
-/* Собственное модальное окно: prompt/confirm в webview Telegram работают ненадёжно */
 function modal(body, okText, onOk) {
   const el = $('modal');
   el.innerHTML = '<form>' + body + '<div class="actions"><button type="button" data-cancel>' + t('cancel') +
@@ -520,7 +773,6 @@ function drawStats(s) {
       : '<div class="empty">' + t('empty') + '</div>') +
     '<h2>' + t('dynamics') + '</h2>' +
     (s.daily.length ? '<div class="chart"><canvas id="line"></canvas></div>' : '<div class="empty">' + t('empty') + '</div>');
-  /* Chart.js грузим только когда открыта «Аналитика» */
   const mine = seq;
   (window.Chart ? Promise.resolve() : loadScript(CHART_URL)).then(() => {
     if (mine !== seq) return;
@@ -537,9 +789,9 @@ function drawCharts(s) {
   const tooltip = (label) => ({ callbacks: { label: label } });
   if (s.byCategory.length) {
     charts.push(new Chart($('pie'), {
-      type: 'pie',
+      type: 'doughnut',
       data: { labels: s.byCategory.map(catLabel), datasets: [{ data: s.byCategory.map((c) => c.amount), backgroundColor: s.byCategory.map((c, i) => COLORS[i % COLORS.length]), borderWidth: 0 }] },
-      options: Object.assign({ plugins: { legend: { position: 'bottom' }, tooltip: tooltip((c) => c.label + ': ' + money(c.raw)) } }, base)
+      options: Object.assign({ cutout: '62%', plugins: { legend: { position: 'bottom' }, tooltip: tooltip((c) => c.label + ': ' + money(c.raw)) } }, base)
     }));
   }
   if (s.daily.length) {
@@ -547,11 +799,14 @@ function drawCharts(s) {
       type: 'line',
       data: {
         labels: s.daily.map((d) => fmtDate(d.date)),
-        datasets: TYPES.map((type) => ({ label: t(PLURAL[type]), data: s.daily.map((d) => d[type]), borderColor: color('--' + type), backgroundColor: color('--' + type), tension: 0, pointRadius: s.daily.length > 40 ? 0 : 3 }))
+        datasets: TYPES.map((type) => ({ label: t(PLURAL[type]), data: s.daily.map((d) => d[type]), borderColor: color('--' + type), backgroundColor: color('--' + type), tension: 0.25, pointRadius: s.daily.length > 40 ? 0 : 3 }))
       },
       options: Object.assign({
         interaction: { mode: 'index', intersect: false },
-        scales: { y: { beginAtZero: true }, x: { ticks: { maxTicksLimit: 6, callback: function (v) { return this.getLabelForValue(v).slice(0, 5); } } } },
+        scales: {
+          y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.06)' } },
+          x: { grid: { display: false }, ticks: { maxTicksLimit: 6, callback: function (v) { return this.getLabelForValue(v).slice(0, 5); } } }
+        },
         plugins: { legend: { position: 'bottom' }, tooltip: tooltip((c) => c.dataset.label + ': ' + money(c.raw)) }
       }, base)
     }));
@@ -560,7 +815,6 @@ function drawCharts(s) {
 
 /* ---------- Запуск ---------- */
 
-/* Telegram кладёт initData и тему в #fragment верхней страницы, а код живёт во вложенном iframe */
 function readHash() {
   return new Promise((resolve) => {
     if (window.google && google.script && google.script.url) google.script.url.getLocation((loc) => resolve(loc.hash || ''));
@@ -568,7 +822,6 @@ function readHash() {
   });
 }
 
-/* Фрагмент может прийти как закодированным, так и уже раскодированным: поддерживаем оба вида */
 function extractInitData(hash) {
   const encoded = new URLSearchParams(hash).get('tgWebAppData') || '';
   if (/(^|&)hash=/.test(encoded)) return encoded;
@@ -576,22 +829,9 @@ function extractInitData(hash) {
   return decoded ? decoded[1] : '';
 }
 
-/* Только длины и имена полей, без значений: эту строку безопасно прислать в чат */
 function diagnostics(hash) {
   const names = (text) => text.split('&').map((p) => (/^([A-Za-z_]{1,30})=/.exec(p) || [])[1]).filter(Boolean).join(',') || '-';
   return 'v2 · hash ' + hash.length + ': ' + names(hash) + ' · initData ' + state.initData.length + ': ' + names(state.initData);
-}
-
-function applyTheme(theme) {
-  const root = document.documentElement;
-  Object.keys(theme || {}).forEach((k) => root.style.setProperty('--tg-theme-' + k.replace(/_/g, '-'), theme[k]));
-  const hex = /^#([0-9a-f]{6})$/i.exec((theme || {}).bg_color || '');
-  if (hex) {
-    const n = parseInt(hex[1], 16);
-    root.style.colorScheme = ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 < 128 ? 'dark' : 'light';
-  } else {
-    root.style.colorScheme = 'light dark';
-  }
 }
 
 function loadScript(src) {
@@ -607,8 +847,11 @@ function loadScript(src) {
 function connectTelegram() {
   tg = window.Telegram && window.Telegram.WebApp;
   if (!tg) return;
+  try {
+    tg.setHeaderColor('#141617');
+    tg.setBackgroundColor('#141617');
+  } catch (e) {}
   tg.onEvent('themeChanged', () => {
-    applyTheme(tg.themeParams);
     if (nativeUi) return;
     nativeUi = true;
     tg.BackButton.onClick(back);
@@ -622,10 +865,7 @@ function connectTelegram() {
 
 async function start() {
   const hash = (await readHash()).replace(/^#/, '');
-  const params = new URLSearchParams(hash);
   state.initData = extractInitData(hash);
-  try { applyTheme(JSON.parse(params.get('tgWebAppThemeParams'))); } catch (e) { applyTheme(); }
-  /* Передаём параметры запуска библиотеке Telegram до её загрузки */
   try { if (hash) location.hash = hash; } catch (e) { console.warn(e); }
   await loadScript('https://telegram.org/js/telegram-web-app.js');
   if (!state.initData && window.Telegram) state.initData = window.Telegram.WebApp.initData;
@@ -644,10 +884,10 @@ function boot() {
 }
 
 $('backBtn').onclick = () => { haptic(); back(); };
+$('settingsBtn').onclick = () => { haptic(); go('settings'); };
 $('mainBtn').onclick = runMain;
 start();
 })();
 </script>
-
 </body>
 </html>
