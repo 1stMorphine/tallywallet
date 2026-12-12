@@ -263,7 +263,50 @@ button.active, .primary {
 #modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(4px); display: flex; align-items: flex-start; justify-content: center; padding: 60px 16px; z-index: 10; }
 #modal form { width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--aqua-border); border-radius: 20px; padding: 18px; }
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+
+/* Фирменный Splash Screen (Вариант 1) */
+.splash-loader {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 70vh;
+  gap: 18px;
+  animation: fadeIn 0.3s ease;
+}
+.splash-box {
+  width: 84px; height: 84px;
+  border-radius: 24px;
+  background: linear-gradient(145deg, var(--teal-deep), var(--teal-mid));
+  border: 1px solid rgba(133, 206, 209, 0.35);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 36px rgba(133, 206, 209, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  animation: pulseGlow 2s infinite ease-in-out;
+}
+.splash-bars rect {
+  transform-origin: bottom;
+  animation: barWave 1.2s infinite ease-in-out;
+}
+.splash-bars rect:nth-child(2) { animation-delay: 0.15s; }
+.splash-bars rect:nth-child(3) { animation-delay: 0.3s; }
+.splash-bars rect:nth-child(4) { animation-delay: 0.45s; }
+.splash-title { text-align: center; }
+.splash-title strong { display: block; font-size: 22px; font-weight: 800; letter-spacing: 0.12em; color: #fff; }
+.splash-title span { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.32em; color: var(--aqua); margin-top: 4px; }
+.splash-hint { font-size: 13px; color: var(--hint); letter-spacing: 0.02em; }
+
+/* Компактный спиннер для внутренних блоков */
 .spinner { width: 32px; height: 32px; margin: 40px auto; border: 3px solid rgba(133, 206, 209, 0.15); border-top-color: var(--aqua); border-radius: 50%; animation: spin .8s linear infinite; }
+
+@keyframes pulseGlow {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 28px rgba(133, 206, 209, 0.2); }
+  50% { transform: scale(1.04); box-shadow: 0 0 44px rgba(133, 206, 209, 0.45); }
+}
+@keyframes barWave {
+  0%, 100% { opacity: 0.45; transform: scaleY(0.85); }
+  50% { opacity: 1; transform: scaleY(1.08); }
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 </head>
@@ -273,7 +316,7 @@ button.active, .primary {
       <button id="backBtn" class="icon-btn" hidden aria-label="Назад">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
       </button>
-      <div id="brandLogo" class="brand">
+      <div id="brandLogo" class="brand" hidden>
         <div class="brand-icon">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#85CED1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
@@ -287,13 +330,32 @@ button.active, .primary {
       </div>
       <h1 id="title" hidden></h1>
     </div>
-    <button id="settingsBtn" class="icon-btn" aria-label="Настройки">
+    <button id="settingsBtn" class="icon-btn" hidden aria-label="Настройки">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
       </svg>
     </button>
   </header>
-  <main id="app"><div class="spinner"></div></main>
+  <main id="app">
+    <div class="splash-loader">
+      <div class="splash-box">
+        <svg width="46" height="46" viewBox="0 0 24 24" fill="none">
+          <rect x="2.5" y="5.5" width="19" height="14.5" rx="3.5" stroke="#85CED1" stroke-width="1.6"/>
+          <g class="splash-bars" fill="#85CED1">
+            <rect x="6" y="13" width="2.2" height="4" rx="1"/>
+            <rect x="9.5" y="11" width="2.2" height="6" rx="1"/>
+            <rect x="13" y="9" width="2.2" height="8" rx="1"/>
+            <rect x="16.5" y="7" width="2.2" height="10" rx="1"/>
+          </g>
+        </svg>
+      </div>
+      <div class="splash-title">
+        <strong>TALLY</strong>
+        <span>WALLET</span>
+      </div>
+      <div class="splash-hint">Загружаем финансы...</div>
+    </div>
+  </main>
   <button id="mainBtn" class="main-btn" hidden></button>
   <div id="toast" hidden></div>
   <div id="modal" hidden></div>
@@ -498,11 +560,11 @@ function on(selector, handler, root) {
   });
 }
 
-async function load(target, request, draw) {
+async function load(target, request, draw, keepInitialHtml) {
   const mine = seq;
   const token = target.token = (target.token || 0) + 1;
   const stale = () => mine !== seq || token !== target.token;
-  target.innerHTML = '<div class="spinner"></div>';
+  if (!keepInitialHtml) target.innerHTML = '<div class="spinner"></div>';
   try {
     const data = await request();
     if (!stale()) draw(data);
@@ -880,7 +942,7 @@ function boot() {
     state.categories = data.categories;
     state.homeStats = data.stats;
     render();
-  });
+  }, true);
 }
 
 $('backBtn').onclick = () => { haptic(); back(); };
