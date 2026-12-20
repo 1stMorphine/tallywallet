@@ -1,954 +1,682 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>TALLY Wallet</title>
-<style>
-:root {
-  /* Фирменная палитра на базе логотипа и PANTONE 14-4812 Aqua Splash */
-  --aqua: #85CED1;
-  --aqua-glow: rgba(133, 206, 209, 0.22);
-  --aqua-border: rgba(133, 206, 209, 0.24);
-  --teal-deep: #0D3B43;
-  --teal-mid: #175963;
-  --bg: #141617;
-  --card: #1D2224;
-  --card-hover: #252B2E;
-  --text: #F3F7F7;
-  --text-on-aqua: #0B191B;
-  --hint: #87989B;
-  --accent: #85CED1;
-  --accent-text: #0B191B;
-  --danger: #F87171;
-  --income: #34D399;
-  --expense: #F87171;
-  --saving: #85CED1;
-}
-
-* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-[hidden] { display: none !important; }
-
-body {
-  margin: 0;
-  padding: 0 16px 96px;
-  background: var(--bg);
-  color: var(--text);
-  font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-  color-scheme: dark;
-}
-
-/* Шапка */
-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 60px;
-  padding: 6px 0;
-}
-.header-left { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
-h1 { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
-h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--hint); margin: 20px 0 10px; }
-
-/* Логотип в шапке */
-.brand { display: flex; align-items: center; gap: 10px; }
-.brand-icon {
-  width: 36px; height: 36px; border-radius: 10px;
-  background: linear-gradient(135deg, var(--teal-deep), var(--teal-mid));
-  border: 1px solid var(--aqua-border);
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-}
-.brand-name { display: flex; flex-direction: column; line-height: 1.05; }
-.brand-name strong { font-size: 17px; font-weight: 800; letter-spacing: 0.06em; color: #fff; }
-.brand-name span { font-size: 10px; font-weight: 600; letter-spacing: 0.24em; color: var(--aqua); margin-top: 2px; }
-
-/* Кнопки и инпуты */
-button, input, select { font: inherit; color: inherit; }
-button {
-  min-height: 44px;
-  border: 1px solid transparent;
-  border-radius: 14px;
-  background: var(--card);
-  padding: 8px 14px;
-  cursor: pointer;
-  transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
-}
-button:active { transform: scale(0.97); opacity: 0.85; }
-button:disabled { opacity: 0.45; pointer-events: none; }
-
-.icon-btn {
-  width: 40px; height: 40px; min-height: 40px; padding: 0;
-  border-radius: 12px;
-  background: var(--card);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  display: inline-flex; align-items: center; justify-content: center;
-  color: var(--text);
-}
-.icon-btn svg { width: 20px; height: 20px; }
-
-input {
-  width: 100%; min-height: 48px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
-  background: var(--card);
-  padding: 10px 14px;
-  outline: 0;
-}
-input:focus { border-color: var(--aqua); }
-label { display: block; margin: 14px 0 6px; color: var(--hint); font-size: 13px; }
-.amount { font-size: 34px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
-input[type=date] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; text-align: left; }
-.dates > div { min-width: 0; }
-
-/* Карточки */
-.card {
-  background: var(--card);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 18px;
-  padding: 16px;
-  margin-bottom: 14px;
-}
-
-/* Главная Hero-карточка в стиле логотипа */
-.hero-card {
-  background: linear-gradient(145deg, var(--teal-deep) 0%, #114750 55%, var(--teal-mid) 100%);
-  border: 1px solid var(--aqua-border);
-  border-radius: 22px;
-  padding: 20px;
-  margin-top: 8px;
-  margin-bottom: 16px;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(133, 206, 209, 0.25);
-  position: relative;
-  overflow: hidden;
-}
-.hero-card::after {
-  content: "";
-  position: absolute;
-  top: -40px; right: -40px;
-  width: 130px; height: 130px;
-  background: radial-gradient(circle, rgba(133, 206, 209, 0.18) 0%, transparent 70%);
-  pointer-events: none;
-}
-.hero-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-.hero-period {
-  font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
-  color: var(--aqua); background: rgba(133, 206, 209, 0.12);
-  padding: 4px 10px; border-radius: 20px; border: 1px solid rgba(133, 206, 209, 0.2);
-}
-.hero-net-label { font-size: 13px; color: rgba(243, 247, 247, 0.72); margin-top: 6px; }
-.hero-net-value {
-  font-size: 32px; font-weight: 700; letter-spacing: -0.02em;
-  color: #fff; margin: 2px 0 18px; font-variant-numeric: tabular-nums;
-}
-.hero-net-value.neg { color: #FCA5A5; }
-.hero-metrics {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-  padding-top: 14px; border-top: 1px solid rgba(133, 206, 209, 0.16);
-}
-.hero-metric small { display: block; font-size: 11px; color: rgba(243, 247, 247, 0.65); margin-bottom: 3px; }
-.hero-metric b { font-size: 14px; font-weight: 600; display: block; word-break: break-word; font-variant-numeric: tabular-nums; }
-
-/* Обычная сводка для Аналитики и Истории */
-.summary { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.summary small { display: block; color: var(--hint); font-size: 12px; }
-.summary b { font-size: 18px; word-break: break-word; font-variant-numeric: tabular-nums; }
-.income { color: var(--income); }
-.expense { color: var(--expense); }
-.saving { color: var(--saving); }
-
-/* Ряд быстрых действий на главном экране */
-.quick-actions {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  margin-bottom: 14px;
-}
-.qa-btn {
-  background: var(--card);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 18px;
-  padding: 14px 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 88px;
-  font-size: 13px;
-  font-weight: 600;
-}
-.qa-icon {
-  width: 38px; height: 38px; border-radius: 12px;
-  display: flex; align-items: center; justify-content: center;
-}
-.qa-icon svg { width: 20px; height: 20px; }
-.qa-btn.expense .qa-icon { background: rgba(248, 113, 113, 0.14); color: var(--expense); }
-.qa-btn.income .qa-icon { background: rgba(52, 211, 153, 0.14); color: var(--income); }
-.qa-btn.saving {
-  background: linear-gradient(180deg, rgba(133, 206, 209, 0.14) 0%, var(--card) 100%);
-  border-color: var(--aqua-border);
-}
-.qa-btn.saving .qa-icon {
-  background: var(--aqua);
-  color: var(--text-on-aqua);
-  box-shadow: 0 4px 12px var(--aqua-glow);
-}
-
-/* Нижние карточки разделов на главном экране */
-.nav-cards {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 6px;
-}
-.nav-card {
-  background: var(--card);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 16px;
-  padding: 14px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-align: left;
-  min-height: 58px;
-}
-.nav-card-icon {
-  width: 34px; height: 34px; border-radius: 10px;
-  background: rgba(133, 206, 209, 0.1);
-  color: var(--aqua);
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0;
-}
-.nav-card-icon svg { width: 18px; height: 18px; }
-.nav-card strong { display: block; font-size: 14px; font-weight: 600; }
-.nav-card small { display: block; font-size: 11px; color: var(--hint); }
-
-/* Остальные экраны */
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.grid button { min-height: 60px; word-break: break-word; border: 1px solid rgba(255, 255, 255, 0.05); }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-.chips button { border-radius: 22px; font-size: 13px; padding: 6px 14px; min-height: 36px; border: 1px solid rgba(255, 255, 255, 0.06); }
-button.active, .primary {
-  background: var(--aqua);
-  color: var(--text-on-aqua);
-  font-weight: 600;
-  border-color: var(--aqua);
-}
-.dates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-.item { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); min-height: 54px; }
-.item .info { flex: 1; min-width: 0; word-break: break-word; }
-.item small { display: block; color: var(--hint); font-size: 12px; }
-.item .sum { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.item button { min-width: 40px; min-height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
-.item button svg { width: 17px; height: 17px; color: var(--hint); }
-.danger { color: var(--danger); }
-.empty { text-align: center; color: var(--hint); padding: 28px 0; font-size: 14px; }
-.wide { width: 100%; margin-top: 12px; border: 1px solid rgba(255, 255, 255, 0.06); }
-.chart { position: relative; height: 260px; }
-
-.main-btn {
-  position: fixed; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
-  min-height: 52px; background: var(--aqua); color: var(--text-on-aqua);
-  font-weight: 700; border-radius: 16px;
-  box-shadow: 0 8px 24px var(--aqua-glow);
-}
-#toast {
-  position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%);
-  background: #232A2D; color: #fff; border: 1px solid var(--aqua-border);
-  padding: 11px 20px; border-radius: 24px; z-index: 20; max-width: 90%;
-  text-align: center; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-}
-#modal { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); backdrop-filter: blur(4px); display: flex; align-items: flex-start; justify-content: center; padding: 60px 16px; z-index: 10; }
-#modal form { width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--aqua-border); border-radius: 20px; padding: 18px; }
-.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
-
-/* Фирменный Splash Screen (Вариант 1) */
-.splash-loader {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 70vh;
-  gap: 18px;
-  animation: fadeIn 0.3s ease;
-}
-.splash-box {
-  width: 84px; height: 84px;
-  border-radius: 24px;
-  background: linear-gradient(145deg, var(--teal-deep), var(--teal-mid));
-  border: 1px solid rgba(133, 206, 209, 0.35);
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 0 36px rgba(133, 206, 209, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  animation: pulseGlow 2s infinite ease-in-out;
-}
-.splash-bars rect {
-  transform-origin: bottom;
-  animation: barWave 1.2s infinite ease-in-out;
-}
-.splash-bars rect:nth-child(2) { animation-delay: 0.15s; }
-.splash-bars rect:nth-child(3) { animation-delay: 0.3s; }
-.splash-bars rect:nth-child(4) { animation-delay: 0.45s; }
-.splash-title { text-align: center; }
-.splash-title strong { display: block; font-size: 22px; font-weight: 800; letter-spacing: 0.12em; color: #fff; }
-.splash-title span { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.32em; color: var(--aqua); margin-top: 4px; }
-.splash-hint { font-size: 13px; color: var(--hint); letter-spacing: 0.02em; }
-
-/* Компактный спиннер для внутренних блоков */
-.spinner { width: 32px; height: 32px; margin: 40px auto; border: 3px solid rgba(133, 206, 209, 0.15); border-top-color: var(--aqua); border-radius: 50%; animation: spin .8s linear infinite; }
-
-@keyframes pulseGlow {
-  0%, 100% { transform: scale(1); box-shadow: 0 0 28px rgba(133, 206, 209, 0.2); }
-  50% { transform: scale(1.04); box-shadow: 0 0 44px rgba(133, 206, 209, 0.45); }
-}
-@keyframes barWave {
-  0%, 100% { opacity: 0.45; transform: scaleY(0.85); }
-  50% { opacity: 1; transform: scaleY(1.08); }
-}
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes spin { to { transform: rotate(360deg); } }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141617">
+  <title>TALLY</title>
+  <style>
+:root { color-scheme: dark; --bg:#141617; --card:#1D2224; --card-alt:#20282A; --text:#F2F7F7; --hint:#96A9AB; --accent:#85CED1; --accent-strong:#55BFC4; --accent-text:#0B191B; --deep-start:#0D3B43; --deep-end:#175963; --income:#34D399; --expense:#F87171; --line:#303B3E; --muted:#52666A; }
+:root[data-theme="light"] { color-scheme:light; --bg:#F3F7F7; --card:#FFFFFF; --card-alt:#EAF0F1; --text:#172022; --hint:#637477; --accent:#5CB7BC; --accent-strong:#348E94; --accent-text:#0B191B; --deep-start:#D5F0F0; --deep-end:#BDE5E7; --income:#13885E; --expense:#D94D59; --line:#D5E0E1; --muted:#8A9A9C; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+[hidden] { display:none !important; }
+html,body { margin:0; min-height:100%; background:var(--bg); color:var(--text); font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+body { padding-bottom:calc(86px + env(safe-area-inset-bottom)); }
+button,input,select,textarea { font:inherit; color:inherit; }
+button { border:1px solid var(--line); border-radius:14px; background:var(--card); min-height:44px; padding:9px 13px; cursor:pointer; }
+button:active { opacity:.75; }
+button:disabled { opacity:.45; }
+header#header { display:flex; align-items:center; gap:8px; min-height:54px; padding:8px 16px; background:var(--bg); position:sticky; top:0; z-index:3; }
+header h1 { font-size:19px; line-height:1.2; margin:0; font-weight:700; letter-spacing:.02em; }
+.back { width:42px; min-height:42px; padding:0; font-size:27px; border:0; background:transparent; }
+#app { padding:8px 16px 18px; max-width:760px; margin:0 auto; }
+h2 { font-size:14px; text-transform:none; margin:0 0 11px; color:var(--hint); font-weight:650; }
+label { display:block; font-size:13px; color:var(--hint); margin:13px 0 6px; }
+small,.muted { color:var(--hint); }
+.greeting { margin:4px 2px 18px; font-size:22px; font-weight:700; color:var(--accent); }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:15px; margin:0 0 13px; }
+.section-heading { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.section-heading h2 { margin-bottom:10px; }
+.week-strip { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; }
+.week-day { min-width:0; min-height:78px; padding:8px 2px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border-radius:13px; border-color:transparent; background:var(--card-alt); }
+.week-day small { font-size:11px; text-transform:capitalize; }
+.week-day b { font-size:18px; }
+.week-day i { width:5px; height:5px; border-radius:50%; background:var(--accent); }
+.week-day.selected { color:var(--accent-text); background:var(--accent); border-color:var(--accent); }
+.week-day.selected small { color:var(--accent-text); opacity:.82; }
+.empty-inline { color:var(--hint); padding:13px 4px; text-align:center; font-size:14px; }
+.agenda-row { width:100%; display:flex; align-items:center; text-align:left; gap:10px; min-height:48px; border:1px solid var(--line); background:var(--card-alt); border-radius:13px; padding:8px 10px; margin:6px 0 0; }
+.agenda-time { white-space:nowrap; color:var(--hint); font-variant-numeric:tabular-nums; font-size:13px; }
+.agenda-name { min-width:0; flex:1; font-weight:600; overflow:hidden; text-overflow:ellipsis; }
+.agenda-pay { white-space:nowrap; color:var(--income); font-size:13px; font-weight:700; }
+.agenda-name.shift { color:var(--accent); }
+.quick-action { width:100%; display:flex; align-items:center; text-align:left; gap:13px; margin:7px 0 0; min-height:58px; background:var(--card-alt); }
+.action-icon { display:grid; place-items:center; width:34px; height:34px; flex:none; border-radius:10px; color:var(--accent); background:color-mix(in srgb,var(--accent) 15%,transparent); font-size:20px; }
+.month-nav { display:grid; grid-template-columns:44px 1fr 44px; align-items:center; gap:8px; margin:4px 0 7px; }
+.month-nav b { text-align:center; font-size:19px; text-transform:capitalize; }
+.month-nav button { min-height:42px; padding:0; font-size:24px; border-color:transparent; background:var(--card); }
+.forecast-line { width:100%; display:flex; gap:8px; align-items:center; justify-content:space-between; border:0; border-bottom:1px solid var(--line); border-radius:0; padding:5px 2px 10px; margin-bottom:11px; background:transparent; text-align:left; color:var(--hint); min-height:42px; }
+.forecast-line b { color:var(--accent); font-size:15px; }
+.forecast-line .chevron { color:var(--accent); font-size:22px; }
+.calendar-grid { overflow:hidden; border-radius:17px; background:var(--card); border:1px solid var(--line); padding:5px; }
+.weekday-labels,.month-cells { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:2px; }
+.weekday-labels { margin-bottom:3px; }
+.weekday-labels span { text-align:center; color:var(--hint); font-size:10px; padding:5px 0; }
+.day-cell { border:1px solid transparent; border-radius:7px; min-width:0; min-height:82px; padding:3px 2px; display:flex; flex-direction:column; align-items:stretch; gap:3px; background:var(--card); text-align:left; overflow:hidden; }
+.day-cell > b { align-self:flex-start; font-size:11px; line-height:14px; padding:0 3px; color:var(--text); }
+.day-cell.outside > b { color:var(--muted); }
+.day-cell.today > b { color:var(--accent); }
+.day-cell.selected { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); }
+.day-cell.selected > b { color:var(--accent); }
+.cell-events { min-width:0; display:flex; flex-direction:column; gap:2px; }
+.event-chip { display:block; max-width:100%; height:13px; line-height:13px; padding:0 3px; border-radius:5px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:8px; font-weight:600; color:var(--text); background:#34454A; }
+.event-chip.shift { color:var(--accent-text); background:var(--accent); }
+.event-chip.complete { opacity:.5; text-decoration:line-through; }
+.event-overflow { font-size:8px; line-height:11px; color:var(--hint); padding-left:2px; }
+.selected-day-panel { margin-top:12px; }
+.small-add { min-height:34px; width:38px; padding:0; border:0; color:var(--accent-text); background:var(--accent); font-size:22px; }
+.detail-row { padding:0; border:0; background:transparent; }
+.done-toggle { min-height:30px; height:30px; width:30px; padding:0; flex:none; border-radius:50%; border:1px solid var(--muted); color:var(--accent-text); background:transparent; }
+.done-toggle[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); }
+.shift-marker { width:30px; flex:none; text-align:center; color:var(--accent); font-size:17px; }
+.agenda-content { border:0; flex:1; min-width:0; display:flex; align-items:center; gap:9px; text-align:left; background:var(--card-alt); }
+.month-nav ~ .forecast-line { margin-top:2px; }
+.choice-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.choice-card { min-height:112px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:var(--accent); font-size:16px; }
+.choice-card b { font-size:26px; }
+.form-panel { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:15px; }
+input,select,textarea { width:100%; min-height:46px; padding:10px 12px; border-radius:11px; border:1px solid var(--line); background:var(--card-alt); outline:none; }
+textarea { min-height:74px; resize:vertical; }
+input:focus,select:focus,textarea:focus { border-color:var(--accent); }
+.two-fields { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.switch-label { display:flex; align-items:center; gap:9px; color:var(--text); margin:0; }
+.switch-label input { width:20px; height:20px; min-height:20px; accent-color:var(--accent-strong); }
+.reminder-box { margin-top:15px; display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:10px; }
+.reminder-box select { min-height:40px; padding:7px; font-size:12px; }
+.shift-estimate { margin-top:13px; padding:12px; border-radius:13px; background:linear-gradient(125deg,var(--deep-start),var(--deep-end)); display:grid; grid-template-columns:1fr auto; gap:3px 8px; align-items:center; }
+.shift-estimate small { grid-column:1; }
+.shift-estimate b { grid-column:2; grid-row:1 / span 2; color:var(--income); font-size:18px; }
+.shift-estimate span { color:var(--hint); font-size:11px; }
+.primary { border:0; background:var(--accent); color:var(--accent-text); font-weight:700; }
+.wide { width:100%; margin-top:14px; }
+.danger-button { color:var(--expense); border-color:color-mix(in srgb,var(--expense) 40%,var(--line)); background:transparent; }
+.segmented { display:grid; grid-template-columns:repeat(2,1fr); gap:7px; }
+.segmented button.active { color:var(--accent-text); background:var(--accent); border-color:var(--accent); }
+.category-settings details { border-top:1px solid var(--line); padding:10px 0; }
+.category-settings summary { cursor:pointer; font-weight:650; }
+.category-row,.item { display:flex; align-items:center; gap:9px; min-height:42px; border-bottom:1px solid var(--line); padding:6px 0; }
+.category-row span,.item-name { flex:1; min-width:0; }
+.category-row button { min-height:34px; padding:4px 10px; }
+.quick-links { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+.wallet-actions { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.wallet-action { min-height:67px; font-weight:700; }
+.wallet-action.expense { color:var(--expense); }
+.wallet-action.income { color:var(--income); }
+.wallet-action.saving { color:var(--accent); }
+.summary { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.summary small { display:block; color:var(--hint); font-size:12px; }
+.summary b { display:block; font-size:16px; }
+.saving-total { display:block; margin-top:5px; color:var(--accent); font-size:18px; }
+.income { color:var(--income); } .expense { color:var(--expense); }
+.category-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.category-grid button { overflow:hidden; text-overflow:ellipsis; }
+.forecast-total { font-size:26px; color:var(--accent); font-weight:750; margin:12px 0; }
+.item small { display:block; color:var(--hint); }
+.spinner { width:26px; height:26px; margin:24px auto; border:3px solid var(--line); border-top-color:var(--accent); border-radius:50%; animation:spin .8s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.chart-wrap canvas,#analyticsData canvas { width:100% !important; max-height:280px; margin:10px 0 20px; }
+#toast { position:fixed; z-index:20; bottom:calc(83px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); max-width:90%; padding:11px 16px; border-radius:22px; background:#263034; color:#fff; text-align:center; box-shadow:0 6px 20px #0005; }
+#modal { position:fixed; inset:0; z-index:30; display:flex; align-items:center; justify-content:center; padding:20px; background:#0009; }
+.dialog { width:min(100%,420px); border:1px solid var(--line); border-radius:18px; padding:16px; background:var(--bg); box-shadow:0 14px 42px #0008; }
+.dialog h2 { color:var(--text); }
+.form-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:14px; }
+.form-actions button { min-width:86px; }
+.error { color:var(--expense); }
+.bottom-nav { position:fixed; z-index:10; bottom:0; left:0; right:0; display:grid; grid-template-columns:repeat(4,1fr); padding:6px 8px calc(6px + env(safe-area-inset-bottom)); background:color-mix(in srgb,var(--card) 94%,transparent); border-top:1px solid var(--line); backdrop-filter:blur(15px); }
+.bottom-nav button { border:0; border-radius:12px; background:transparent; min-height:58px; padding:4px 2px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; color:var(--hint); font-size:10px; }
+.bottom-nav button.active { color:var(--accent); }
+.nav-icon { font-size:20px; line-height:23px; }
+.wallet-nav-icon svg { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; vertical-align:middle; }
+@media (min-width:560px) { #app { padding-left:24px; padding-right:24px; } .day-cell { min-height:90px; } .event-chip { font-size:9px; height:15px; line-height:15px; } }
 </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body>
-  <header id="header">
-    <div class="header-left">
-      <button id="backBtn" class="icon-btn" hidden aria-label="Назад">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-      </button>
-      <div id="brandLogo" class="brand" hidden>
-        <div class="brand-icon">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#85CED1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
-            <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
-          </svg>
-        </div>
-        <div class="brand-name">
-          <strong>TALLY</strong>
-          <span>WALLET</span>
-        </div>
-      </div>
-      <h1 id="title" hidden></h1>
-    </div>
-    <button id="settingsBtn" class="icon-btn" hidden aria-label="Настройки">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
-      </svg>
-    </button>
-  </header>
-  <main id="app">
-    <div class="splash-loader">
-      <div class="splash-box">
-        <svg width="46" height="46" viewBox="0 0 24 24" fill="none">
-          <rect x="2.5" y="5.5" width="19" height="14.5" rx="3.5" stroke="#85CED1" stroke-width="1.6"/>
-          <g class="splash-bars" fill="#85CED1">
-            <rect x="6" y="13" width="2.2" height="4" rx="1"/>
-            <rect x="9.5" y="11" width="2.2" height="6" rx="1"/>
-            <rect x="13" y="9" width="2.2" height="8" rx="1"/>
-            <rect x="16.5" y="7" width="2.2" height="10" rx="1"/>
-          </g>
-        </svg>
-      </div>
-      <div class="splash-title">
-        <strong>TALLY</strong>
-        <span>WALLET</span>
-      </div>
-      <div class="splash-hint">Загружаем финансы...</div>
-    </div>
-  </main>
-  <button id="mainBtn" class="main-btn" hidden></button>
+  <header id="header"><button id="backBtn" class="back" hidden>‹</button><h1 id="title">TALLY</h1></header>
+  <main id="app"><div class="spinner"></div></main>
+  <nav id="bottomNav" class="bottom-nav" hidden>
+    <button data-tab="home"><span class="nav-icon">⌂</span><span data-nav-label>Главная</span></button>
+    <button data-tab="calendar"><span class="nav-icon">▦</span><span data-nav-label>Календарь</span></button>
+    <button data-tab="wallet"><span class="nav-icon wallet-nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h15a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2h13"/><path d="M3.5 8.5h15a2 2 0 0 1 2 2v4h-5a3 3 0 0 1 0-6h5"/><path d="M16 12.5h.01"/></svg></span><span data-nav-label>Кошелёк</span></button>
+    <button data-tab="profile"><span class="nav-icon">♙</span><span data-nav-label>Профиль</span></button>
+  </nav>
   <div id="toast" hidden></div>
   <div id="modal" hidden></div>
+  <script>window.API_URL = 'https://script.google.com/macros/s/AKfycbwKLhiGYW4-2easlbvVBPCkl6jQ5jxapMvjoQQXirhDvqsZNGsRDSLQjM9Yx1CL1FlqPA/exec';</script>
   <script>
-    /* ВСТАВЬТЕ СЮДА адрес вашего развертывания Apps Script (заканчивается на /exec) */
-    window.API_URL = "https://script.google.com/macros/s/AKfycbwKLhiGYW4-2easlbvVBPCkl6jQ5jxapMvjoQQXirhDvqsZNGsRDSLQjM9Yx1CL1FlqPA/exec";
-  </script>
-<script>
 (function () {
 'use strict';
 
-const I18N = {
+const TXT = {
   ru: {
-    appTitle: 'TALLY Wallet', expense: 'Расход', income: 'Доход', saving: 'Накопление',
-    expenses: 'Расходы', incomes: 'Доходы', savings: 'Накопления', net: 'Чистый поток', thisMonth: 'Этот месяц',
-    history: 'История', historySub: 'Все операции', analytics: 'Аналитика', analyticsSub: 'Графики и доли', settings: 'Настройки',
-    chooseCategory: 'Выберите категорию', noCategories: 'Категорий пока нет', addCategory: 'Добавить категорию',
-    amount: 'Сумма', comment: 'Комментарий', optional: 'необязательно', date: 'Дата', save: 'Сохранить', saved: 'Сохранено',
-    all: 'Все', today: 'Сегодня', week: 'Неделя', month: 'Месяц', custom: 'Период', from: 'С', to: 'По',
-    categories: 'Категории', deletedMark: 'удалена', empty: 'Нет данных', more: 'Показать ещё', found: 'Операций',
-    byCategory: 'Расходы по категориям', dynamics: 'Динамика по дням', savingsAll: 'Накоплено за всё время',
-    chartError: 'Не удалось загрузить графики', language: 'Язык', currency: 'Символ валюты',
-    add: 'Добавить', rename: 'Переименовать', remove: 'Удалить', cancel: 'Отмена', name: 'Название', emoji: 'Эмодзи',
-    confirmDelete: 'Удалить категорию «{name}»? Операции в истории сохранятся.', retry: 'Повторить',
-    err_auth_failed: 'Сессия недействительна. Закройте приложение и откройте снова из бота.',
-    err_access_denied: 'Доступ закрыт', err_bad_amount: 'Введите сумму больше 0, не более 2 знаков после запятой',
-    err_bad_date: 'Некорректная дата', err_bad_comment: 'Комментарий длиннее 200 символов',
-    err_bad_category: 'Категория не найдена', err_bad_name: 'Название: от 1 до 40 символов',
-    err_bad_emoji: 'Слишком длинное эмодзи', err_duplicate_category: 'Такое название уже занято (возможно, удалённой категорией)',
-    err_bad_currency: 'Символ валюты: от 1 до 8 знаков', err_network: 'Нет связи с сервером', err_server_error: 'Ошибка сервера'
+    app: 'TALLY', home: 'Главная', calendar: 'Календарь', wallet: 'Кошелёк', profile: 'Профиль',
+    goodMorning: 'Доброе утро', goodDay: 'Добрый день', goodEvening: 'Добрый вечер', goodNight: 'Доброй ночи',
+    thisWeek: 'Эта неделя', today: 'На сегодня', quick: 'Быстрый доступ', addOperation: 'Добавить операцию в кошелёк', addEvent: 'Добавить событие в календарь',
+    noEvents: 'На этот день пока ничего не запланировано', more: 'Показать ещё', add: 'Добавить', task: 'Задача', shift: 'Смена', chooseEvent: 'Что добавить?',
+    all: 'Все', todayFilter: 'Сегодня', weekFilter: 'Неделя', monthFilter: 'Месяц', custom: 'Период', from: 'С', to: 'По', found: 'Операций', deletedMark: 'удалена',
+    monthForecast: 'Финансовый прогноз', forecastDetails: 'Прогноз по сменам', shifts: 'Смен', hours: 'Часов', bonuses: 'Бонусы',
+    operationType: 'Выберите тип операции', expense: 'Расход', income: 'Доход', saving: 'Накопление', thisMonth: 'Этот месяц',
+    history: 'История', analytics: 'Аналитика', categories: 'Категории', all: 'Все', amount: 'Сумма', comment: 'Комментарий', optional: 'необязательно',
+    date: 'Дата', start: 'Начало', end: 'Конец', title: 'Название', description: 'Описание', save: 'Сохранить', saved: 'Сохранено',
+    reminder: 'Напоминание', repeat: 'Повтор', repeatNone: 'Не повторять', repeatDaily: 'Каждый день', repeatWeekly: 'Каждую неделю', repeatMonthly: 'Каждый месяц', repeatUntil: 'Повторять до',
+    before5: 'За 5 минут', before15: 'За 15 минут', before30: 'За 30 минут', before60: 'За 60 минут',
+    rate: 'Ставка за час', bonus: 'Бонус / премия', perShift: 'Можно изменить для каждой смены', shiftPay: 'Заработок за смену',
+    name: 'Имя для приветствия', language: 'Язык', theme: 'Тема', dark: 'Тёмная', light: 'Светлая', currency: 'Валюта',
+    saveProfile: 'Сохранить профиль', done: 'Выполнено', remove: 'Удалить', edit: 'Изменить', cancel: 'Отмена',
+    chooseCategory: 'Выберите категорию', noCategories: 'Категорий пока нет', addCategory: 'Добавить категорию', emoji: 'Эмодзи',
+    addExpense: 'Расход', addIncome: 'Доход', addSaving: 'Накопление', byCategory: 'Расходы по категориям', dynamics: 'Динамика по дням',
+    net: 'Чистый поток', expenses: 'Расходы', incomes: 'Доходы', savings: 'Накопления', savingsAll: 'Накоплено за всё время', noData: 'Нет данных',
+    confirmDelete: 'Удалить категорию «{name}»?', auth_failed: 'Сессия устарела. Закройте приложение и откройте снова из бота.',
+    access_denied: 'Доступ закрыт', bad_amount: 'Проверьте сумму', bad_date: 'Проверьте дату', bad_time: 'Проверьте время',
+    bad_title: 'Введите название (до 80 символов)', bad_description: 'Описание слишком длинное', bad_rate: 'Укажите ставку больше нуля',
+    bad_bonus: 'Проверьте бонус', bad_reminder: 'Выберите интервал напоминания', reminder_time_required: 'Для напоминания укажите время',
+    bad_repeat: 'Выберите повторение', bad_name: 'Имя должно быть не длиннее 40 символов', bad_currency: 'Проверьте валюту', bad_theme: 'Проверьте тему',
+    server_error: 'Ошибка сервера', network: 'Нет связи с сервером', delete: 'Удалить', doneMark: 'Готово'
   },
   en: {
-    appTitle: 'TALLY Wallet', expense: 'Expense', income: 'Income', saving: 'Saving',
-    expenses: 'Expenses', incomes: 'Income', savings: 'Savings', net: 'Net flow', thisMonth: 'This month',
-    history: 'History', historySub: 'All operations', analytics: 'Analytics', analyticsSub: 'Charts & share', settings: 'Settings',
-    chooseCategory: 'Choose a category', noCategories: 'No categories yet', addCategory: 'Add category',
-    amount: 'Amount', comment: 'Comment', optional: 'optional', date: 'Date', save: 'Save', saved: 'Saved',
-    all: 'All', today: 'Today', week: 'Week', month: 'Month', custom: 'Custom', from: 'From', to: 'To',
-    categories: 'Categories', deletedMark: 'deleted', empty: 'No data', more: 'Load more', found: 'Operations',
-    byCategory: 'Expenses by category', dynamics: 'Daily dynamics', savingsAll: 'Total savings, all time',
-    chartError: 'Could not load charts', language: 'Language', currency: 'Currency symbol',
-    add: 'Add', rename: 'Rename', remove: 'Delete', cancel: 'Cancel', name: 'Name', emoji: 'Emoji',
-    confirmDelete: 'Delete category "{name}"? Past operations are kept.', retry: 'Retry',
-    err_auth_failed: 'Session is invalid. Close the app and reopen it from the bot.',
-    err_access_denied: 'Access denied', err_bad_amount: 'Enter an amount above 0 with up to 2 decimals',
-    err_bad_date: 'Invalid date', err_bad_comment: 'Comment is longer than 200 characters',
-    err_bad_category: 'Category not found', err_bad_name: 'Name: 1 to 40 characters',
-    err_bad_emoji: 'Emoji is too long', err_duplicate_category: 'Name is already taken (maybe by a deleted category)',
-    err_bad_currency: 'Currency: 1 to 8 characters', err_network: 'Cannot reach the server', err_server_error: 'Server error'
+    app: 'TALLY', home: 'Home', calendar: 'Calendar', wallet: 'Wallet', profile: 'Profile',
+    goodMorning: 'Good morning', goodDay: 'Good afternoon', goodEvening: 'Good evening', goodNight: 'Good night',
+    thisWeek: 'This week', today: 'Today', quick: 'Quick access', addOperation: 'Add operation to wallet', addEvent: 'Add event to calendar',
+    noEvents: 'Nothing planned for this day', more: 'Show more', add: 'Add', task: 'Task', shift: 'Shift', chooseEvent: 'What would you like to add?',
+    all: 'All', todayFilter: 'Today', weekFilter: 'Week', monthFilter: 'Month', custom: 'Custom period', from: 'From', to: 'To', found: 'Operations', deletedMark: 'deleted',
+    monthForecast: 'Financial forecast', forecastDetails: 'Shift forecast', shifts: 'Shifts', hours: 'Hours', bonuses: 'Bonuses',
+    operationType: 'Choose operation type', expense: 'Expense', income: 'Income', saving: 'Saving', thisMonth: 'This month',
+    history: 'History', analytics: 'Analytics', categories: 'Categories', all: 'All', amount: 'Amount', comment: 'Comment', optional: 'optional',
+    date: 'Date', start: 'Start', end: 'End', title: 'Title', description: 'Description', save: 'Save', saved: 'Saved',
+    reminder: 'Reminder', repeat: 'Repeat', repeatNone: 'Never', repeatDaily: 'Daily', repeatWeekly: 'Weekly', repeatMonthly: 'Monthly', repeatUntil: 'Repeat until',
+    before5: '5 minutes before', before15: '15 minutes before', before30: '30 minutes before', before60: '60 minutes before',
+    rate: 'Hourly rate', bonus: 'Bonus', perShift: 'Can be changed for each shift', shiftPay: 'Shift earnings', name: 'Greeting name', language: 'Language',
+    theme: 'Theme', dark: 'Dark', light: 'Light', currency: 'Currency', saveProfile: 'Save profile', done: 'Done', remove: 'Delete', edit: 'Edit', cancel: 'Cancel',
+    chooseCategory: 'Choose a category', noCategories: 'No categories yet', addCategory: 'Add category', emoji: 'Emoji',
+    addExpense: 'Expense', addIncome: 'Income', addSaving: 'Saving', byCategory: 'Expenses by category', dynamics: 'Daily dynamics',
+    net: 'Net flow', expenses: 'Expenses', incomes: 'Income', savings: 'Savings', savingsAll: 'Savings, all time', noData: 'No data',
+    confirmDelete: 'Delete category “{name}”?', auth_failed: 'Session expired. Close the app and reopen it from the bot.', access_denied: 'Access denied',
+    bad_amount: 'Check the amount', bad_date: 'Check the date', bad_time: 'Check the time', bad_title: 'Enter a title (up to 80 characters)',
+    bad_description: 'Description is too long', bad_rate: 'Enter an hourly rate above zero', bad_bonus: 'Check the bonus', bad_reminder: 'Choose a reminder interval',
+    reminder_time_required: 'Set a time to enable reminders', bad_repeat: 'Choose a repeat option', bad_name: 'Name must be 40 characters or less',
+    bad_currency: 'Check the currency', bad_theme: 'Check the theme', server_error: 'Server error', network: 'Cannot reach the server', delete: 'Delete', doneMark: 'Done'
   }
 };
-
-const SVG = {
-  expense: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>',
-  income: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>',
-  saving: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
-  history: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
-  analytics: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
-  edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
-  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>'
-};
-
 const TYPES = ['expense', 'income', 'saving'];
 const PLURAL = { expense: 'expenses', income: 'incomes', saving: 'savings' };
-const CHART_URL = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';
-const COLORS = ['#85CED1', '#F87171', '#34D399', '#FBBF24', '#60A5FA', '#A78BFA', '#F472B6', '#2DD4BF', '#94A3B8', '#FB923C'];
-
-const state = {
-  initData: '', settings: { lang: 'ru', currency: '₽' }, categories: [],
-  history: { type: '', period: 'all', from: '', to: '', categories: [] },
-  analytics: { period: 'month', from: '', to: '' }
-};
-let tg = null;
-let nativeUi = false;
-let stack = [{ name: 'home' }];
-let seq = 0;
-let mainAction = null;
-let charts = [];
-
+const COLORS = ['#F87171', '#F59E0B', '#34D399', '#85CED1', '#60A5FA', '#A78BFA', '#F472B6'];
 const $ = (id) => document.getElementById(id);
-const t = (key) => I18N[state.settings.lang][key] || key;
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
-
-/* ---------- Форматирование и даты ---------- */
-
-function money(n) {
-  const locale = state.settings.lang === 'ru' ? 'ru-RU' : 'en-US';
-  const digits = Number.isInteger(n) ? 0 : 2;
-  return new Intl.NumberFormat(locale, { minimumFractionDigits: digits, maximumFractionDigits: 2 }).format(n) + ' ' + state.settings.currency;
-}
+const state = {
+  initData: '', settings: { lang: 'ru', currency: '₽', display_name: '', hourly_rate: '', theme: 'dark' },
+  categories: [], stack: [{ name: 'home' }], calendarMonth: '', selectedDate: '', returnTab: 'calendar', charts: [],
+  history: { type: '', period: 'all', from: '', to: '', categories: [] }, analytics: { period: 'month', from: '', to: '' }
+};
+let tg = null, seq = 0, nativeUi = false, toastTimer;
+const t = (key) => (TXT[state.settings.lang] || TXT.ru)[key] || key;
+const esc = (value) => String(value === null || value === undefined ? '' : value).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+const pad = (n) => String(n).padStart(2, '0');
+const toIso = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const fromIso = (s) => { const p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+const addDays = (d, amount) => { const n = new Date(d); n.setDate(n.getDate() + amount); return n; };
 const fmtDate = (iso) => iso ? iso.split('-').reverse().join('.') : '';
-const toIso = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-
-function range(f) {
-  const now = new Date();
-  const y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
-  if (f.period === 'today') return { from: toIso(now), to: toIso(now) };
-  if (f.period === 'week') {
-    const monday = d - (now.getDay() + 6) % 7;
-    return { from: toIso(new Date(y, m, monday)), to: toIso(new Date(y, m, monday + 6)) };
-  }
-  if (f.period === 'month') return { from: toIso(new Date(y, m, 1)), to: toIso(new Date(y, m + 1, 0)) };
-  if (f.period === 'custom') return { from: f.from, to: f.to };
-  return { from: '', to: '' };
-}
-
-/* ---------- API и UI-примитивы ---------- */
-
-async function api(action, payload) {
-  let json;
-  try {
-    const res = await fetch(window.API_URL, { method: 'POST', body: JSON.stringify({ initData: state.initData, action: action, payload: payload || {} }) });
-    json = await res.json();
-  } catch (e) {
-    throw new Error('network');
-  }
-  if (!json.ok) throw new Error(json.error);
-  return json.data;
-}
-
-function haptic(kind) {
-  if (!tg || !tg.HapticFeedback || !tg.isVersionAtLeast('6.1')) return;
-  if (kind) tg.HapticFeedback.notificationOccurred(kind);
-  else tg.HapticFeedback.impactOccurred('light');
-}
-
-let toastTimer;
-function toast(text) {
-  const el = $('toast');
-  el.textContent = text;
-  el.hidden = false;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { el.hidden = true; }, 2500);
-}
-
-function showError(e) {
-  haptic('error');
-  toast(I18N[state.settings.lang]['err_' + e.message] || t('err_server_error'));
-}
-
-function setMain(text, action) {
-  mainAction = action ? { text: text, run: action } : null;
-  drawChrome();
-}
-
-function setBusy(busy) {
-  $('mainBtn').disabled = busy;
-  if (!nativeUi) return;
-  if (busy) tg.MainButton.showProgress(false);
-  else tg.MainButton.hideProgress();
-}
-
-function drawChrome() {
-  const isHome = stack.length === 1;
-  $('brandLogo').hidden = !isHome;
-  $('title').hidden = isHome;
-  $('settingsBtn').hidden = !isHome;
-  $('backBtn').hidden = nativeUi || isHome;
-  $('mainBtn').hidden = nativeUi || !mainAction;
-  if (mainAction) $('mainBtn').textContent = mainAction.text;
-  if (!nativeUi) return;
-  if (!isHome) tg.BackButton.show(); else tg.BackButton.hide();
-  if (mainAction) {
-    tg.MainButton.setParams({ color: '#85CED1', text_color: '#0B191B' });
-    tg.MainButton.setText(mainAction.text).show();
-  } else {
-    tg.MainButton.hide();
-  }
-}
-
-function runMain() {
-  if (mainAction) { haptic(); mainAction.run(); }
-}
-
-function go(name, params) { stack.push(Object.assign({ name: name }, params)); render(); }
-function back() {
-  if (!$('modal').hidden) { $('modal').hidden = true; return; }
-  if (stack.length > 1) { stack.pop(); render(); }
-}
-function goHome() { stack = [{ name: 'home' }]; render(); }
-
-function render() {
-  const view = stack[stack.length - 1];
-  seq++;
-  charts.forEach((c) => c.destroy());
-  charts = [];
-  $('modal').hidden = true;
-  setBusy(false);
-  setMain();
-  window.scrollTo(0, 0);
-  SCREENS[view.name](view);
-}
-
-function screen(title, html) {
-  $('title').textContent = title;
-  $('app').innerHTML = html;
-}
-
-function on(selector, handler, root) {
-  (root || $('app')).querySelectorAll(selector).forEach((el) => {
-    el.onclick = () => { haptic(); handler(el); };
-  });
-}
-
-async function load(target, request, draw, keepInitialHtml) {
-  const mine = seq;
-  const token = target.token = (target.token || 0) + 1;
-  const stale = () => mine !== seq || token !== target.token;
-  if (!keepInitialHtml) target.innerHTML = '<div class="spinner"></div>';
-  try {
-    const data = await request();
-    if (!stale()) draw(data);
-  } catch (e) {
-    if (stale()) return;
-    target.innerHTML = '<div class="empty">' + esc(I18N[state.settings.lang]['err_' + e.message] || t('err_server_error')) +
-      (e.message === 'auth_failed' ? '<br><small>' + esc(state.diag) + '</small>' : '') +
-      '<br><button class="wide">' + t('retry') + '</button></div>';
-    target.querySelector('button').onclick = () => load(target, request, draw);
-  }
-}
-
-/* Новая Hero-карточка для главного экрана */
-function heroSummaryHtml(totals) {
-  const netClass = totals.net < 0 ? ' neg' : '';
-  return '<div class="hero-card">' +
-    '<div class="hero-top"><span class="hero-period">' + t('thisMonth') + '</span></div>' +
-    '<div class="hero-net-label">' + t('net') + '</div>' +
-    '<div class="hero-net-value' + netClass + '">' + money(totals.net) + '</div>' +
-    '<div class="hero-metrics">' +
-      '<div class="hero-metric"><small>' + t('incomes') + '</small><b class="income">' + money(totals.income) + '</b></div>' +
-      '<div class="hero-metric"><small>' + t('expenses') + '</small><b class="expense">' + money(totals.expense) + '</b></div>' +
-      '<div class="hero-metric"><small>' + t('savings') + '</small><b class="saving">' + money(totals.saving) + '</b></div>' +
-    '</div>' +
-  '</div>';
-}
-
-function summaryHtml(totals) {
-  const cells = ['income', 'expense', 'saving'].map((type) => [PLURAL[type], totals[type], type]);
-  cells.push(['net', totals.net, totals.net < 0 ? 'expense' : '']);
-  return '<div class="card summary">' + cells.map((c) =>
-    '<div><small>' + t(c[0]) + '</small><b class="' + c[2] + '">' + money(c[1]) + '</b></div>').join('') + '</div>';
-}
-
-function chips(items, isActive, attr) {
-  return '<div class="chips">' + items.map((i) =>
-    '<button data-' + attr + '="' + esc(i[0]) + '" class="' + (isActive(i[0]) ? 'active' : '') + '">' + esc(i[1]) + '</button>').join('') + '</div>';
-}
-
-function periodHtml(f, kinds) {
-  let html = chips(kinds.map((k) => [k, t(k)]), (k) => f.period === k, 'period');
-  if (f.period === 'custom') {
-    html += '<div class="dates">' + ['from', 'to'].map((k) =>
-      '<div><label>' + t(k) + ' ' + fmtDate(f[k]) + '</label><input type="date" data-date="' + k + '" value="' + f[k] + '"></div>').join('') + '</div>';
-  }
-  return html;
-}
-
-function bindPeriod(f) {
-  on('[data-period]', (el) => {
-    f.period = el.dataset.period;
-    if (f.period === 'custom' && !f.from) Object.assign(f, { from: range({ period: 'month' }).from, to: toIso(new Date()) });
-    render();
-  });
-  $('app').querySelectorAll('[data-date]').forEach((el) => {
-    el.onchange = () => { f[el.dataset.date] = el.value; render(); };
-  });
-}
-
+const fmtMonth = (iso) => new Intl.DateTimeFormat(state.settings.lang === 'ru' ? 'ru-RU' : 'en-US', { month: 'long', year: 'numeric' }).format(fromIso(iso + '-01'));
+const fmtDayShort = (d) => new Intl.DateTimeFormat(state.settings.lang === 'ru' ? 'ru-RU' : 'en-US', { weekday: 'short' }).format(d).replace('.', '');
+const money = (n) => new Intl.NumberFormat(state.settings.lang === 'ru' ? 'ru-RU' : 'en-US', { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 }).format(Number(n) || 0) + ' ' + esc(state.settings.currency || '₽');
 const catLabel = (c) => (c.emoji ? c.emoji + ' ' : '') + c.name;
 
-/* ---------- Экраны ---------- */
-
-const SCREENS = {
-  home() {
-    screen(t('appTitle'),
-      '<div id="sum"></div>' +
-      '<div class="quick-actions">' +
-        TYPES.map((type) =>
-          '<button class="qa-btn ' + type + '" data-add="' + type + '">' +
-            '<div class="qa-icon">' + SVG[type] + '</div>' +
-            '<span>' + t(type) + '</span>' +
-          '</button>').join('') +
-      '</div>' +
-      '<div class="nav-cards">' +
-        ['history', 'analytics'].map((s) =>
-          '<button class="nav-card" data-go="' + s + '">' +
-            '<div class="nav-card-icon">' + SVG[s] + '</div>' +
-            '<div><strong>' + t(s) + '</strong><small>' + t(s + 'Sub') + '</small></div>' +
-          '</button>').join('') +
-      '</div>');
-    on('[data-add]', (el) => go('pick', { type: el.dataset.add }));
-    on('[data-go]', (el) => go(el.dataset.go));
-    if (state.homeStats) {
-      $('sum').innerHTML = heroSummaryHtml(state.homeStats.totals);
-      state.homeStats = null;
-    } else {
-      load($('sum'), () => api('getStats', { period: range({ period: 'month' }) }), (s) => { $('sum').innerHTML = heroSummaryHtml(s.totals); });
-    }
-  },
-
-  pick(view) {
-    const list = state.categories.filter((c) => c.is_active && c.type === view.type);
-    screen(t(view.type),
-      '<h2>' + t(list.length ? 'chooseCategory' : 'noCategories') + '</h2><div class="grid">' +
-      list.map((c) => '<button data-id="' + esc(c.id) + '">' + esc(catLabel(c)) + '</button>').join('') +
-      '</div><button class="wide" id="newCat">+ ' + t('addCategory') + '</button>');
-    on('[data-id]', (el) => go('form', { type: view.type, category: list.find((c) => c.id === el.dataset.id) }));
-    on('#newCat', () => categoryModal(view.type));
-  },
-
-  form(view) {
-    const today = toIso(new Date());
-    screen(t(view.type) + ' · ' + catLabel(view.category),
-      '<label>' + t('amount') + ', ' + esc(state.settings.currency) + '</label><input id="amount" class="amount" inputmode="decimal" autocomplete="off">' +
-      '<label>' + t('comment') + ' (' + t('optional') + ')</label><input id="comment" maxlength="200" autocomplete="off">' +
-      '<label>' + t('date') + ': <span id="dateText">' + fmtDate(today) + '</span></label><input id="date" type="date" value="' + today + '">');
-    $('date').onchange = () => { $('dateText').textContent = fmtDate($('date').value); };
-    $('amount').focus();
-    let busy = false;
-    setMain(t('save'), async () => {
-      if (busy) return;
-      const raw = $('amount').value.replace(/\s/g, '').replace(',', '.');
-      if (!/^\d{1,12}(\.\d{1,2})?$/.test(raw) || Number(raw) <= 0) return showError(new Error('bad_amount'));
-      if (!$('date').value) return showError(new Error('bad_date'));
-      const mine = seq;
-      busy = true;
-      setBusy(true);
-      try {
-        await api('addOperation', { type: view.type, category: view.category.name, amount: Number(raw), comment: $('comment').value, date: $('date').value });
-        haptic('success');
-        toast(t('saved'));
-        if (mine === seq) goHome();
-        else if (stack.length === 1) render();
-      } catch (e) {
-        showError(e);
-        if (mine === seq) { busy = false; setBusy(false); }
-      }
-    });
-  },
-
-  history() {
-    const f = state.history;
-    const cats = state.categories.filter((c) => !f.type || c.type === f.type);
-    screen(t('history'),
-      chips([['', t('all')]].concat(TYPES.map((x) => [x, t(x)])), (x) => f.type === x, 'type') +
-      periodHtml(f, ['all', 'today', 'week', 'month', 'custom']) +
-      (cats.length ? '<h2>' + t('categories') + '</h2>' + chips(
-        cats.map((c) => [c.type + '|' + c.name, catLabel(c) + (c.is_active ? '' : ' (' + t('deletedMark') + ')')]),
-        (k) => f.categories.includes(k), 'cat') : '') +
-      '<div id="result"></div>');
-    on('[data-type]', (el) => { f.type = el.dataset.type; f.categories = []; render(); });
-    on('[data-cat]', (el) => {
-      const k = el.dataset.cat;
-      f.categories = f.categories.includes(k) ? f.categories.filter((x) => x !== k) : f.categories.concat(k);
-      render();
-    });
-    bindPeriod(f);
-
-    const filters = Object.assign({ type: f.type, categories: f.categories }, range(f));
-    const emoji = {};
-    state.categories.forEach((c) => { emoji[c.type + '|' + c.name] = c.emoji; });
-    const rowHtml = (o) => '<div class="item"><div class="info">' + esc(catLabel({ name: o.category, emoji: emoji[o.type + '|' + o.category] })) +
-      '<small>' + fmtDate(o.date) + (o.comment ? ' · ' + esc(o.comment) : '') + '</small></div><div class="sum ' + o.type + '">' +
-      (o.type === 'expense' ? '−' : o.type === 'income' ? '+' : '') + money(o.amount) + '</div></div>';
-
-    load($('result'), () => api('getOperations', { filters: filters }), (data) => {
-      let shown = data.items.length;
-      $('result').innerHTML = summaryHtml(data.totals) + '<h2>' + t('found') + ': ' + data.count + '</h2><div id="rows">' +
-        (data.items.map(rowHtml).join('') || '<div class="empty">' + t('empty') + '</div>') +
-        '</div><button class="wide" id="more">' + t('more') + '</button>';
-      $('more').hidden = shown >= data.count;
-      on('#more', async (btn) => {
-        const mine = seq;
-        btn.disabled = true;
-        try {
-          const next = await api('getOperations', { filters: Object.assign({ offset: shown }, filters) });
-          if (mine !== seq) return;
-          shown += next.items.length;
-          $('rows').insertAdjacentHTML('beforeend', next.items.map(rowHtml).join(''));
-          btn.hidden = shown >= next.count || !next.items.length;
-        } catch (e) { showError(e); }
-        btn.disabled = false;
-      });
-    });
-  },
-
-  analytics() {
-    const f = state.analytics;
-    screen(t('analytics'), periodHtml(f, ['today', 'week', 'month', 'all', 'custom']) + '<div id="result"></div>');
-    bindPeriod(f);
-    load($('result'), () => api('getStats', { period: range(f) }), drawStats);
-  },
-
-  settings() {
-    const s = state.settings;
-    screen(t('settings'),
-      '<label>' + t('language') + '</label>' + chips([['ru', 'Русский'], ['en', 'English']], (l) => s.lang === l, 'lang') +
-      '<label>' + t('currency') + '</label><input id="currency" maxlength="8" value="' + esc(s.currency) + '">' +
-      '<button class="wide primary" id="saveCur">' + t('save') + '</button>' +
-      TYPES.map((type) => '<h2>' + t('categories') + ': ' + t(PLURAL[type]) + '</h2>' +
-        state.categories.filter((c) => c.is_active && c.type === type).map((c) =>
-          '<div class="item"><div class="info">' + esc(catLabel(c)) + '</div>' +
-          '<button data-rename="' + esc(c.id) + '" aria-label="' + t('rename') + '">' + SVG.edit + '</button>' +
-          '<button data-remove="' + esc(c.id) + '" aria-label="' + t('remove') + '">' + SVG.trash + '</button></div>').join('') +
-        '<button class="wide" data-new="' + type + '">+ ' + t('add') + '</button>').join(''));
-    const byId = (id) => state.categories.find((c) => c.id === id);
-    on('[data-lang]', (el) => saveSettings({ lang: el.dataset.lang }, el));
-    on('#saveCur', (el) => saveSettings({ currency: $('currency').value }, el));
-    on('[data-new]', (el) => categoryModal(el.dataset.new));
-    on('[data-rename]', (el) => { const c = byId(el.dataset.rename); categoryModal(c.type, c); });
-    on('[data-remove]', (el) => {
-      const c = byId(el.dataset.remove);
-      modal('<p>' + esc(t('confirmDelete').replace('{name}', () => c.name)) + '</p>', t('remove'), async () => {
-        state.categories = await api('deleteCategory', { id: c.id });
-        state.history.categories = [];
-      });
-    });
-  }
-};
-
-async function saveSettings(patch, button) {
-  button.disabled = true;
+async function api(action, payload) {
   try {
-    state.settings = await api('updateSettings', patch);
-    haptic('success');
-    toast(t('saved'));
-    if (stack[stack.length - 1].name === 'settings') render();
-  } catch (e) {
-    showError(e);
-    button.disabled = false;
+    const response = await fetch(window.API_URL, { method: 'POST', body: JSON.stringify({ initData: state.initData, action: action, payload: payload || {} }) });
+    const result = await response.json();
+    if (!result.ok) throw new Error(result.error || 'server_error');
+    return result.data;
+  } catch (error) {
+    if (error.message && error.message !== 'Failed to fetch') throw error;
+    throw new Error('network');
   }
 }
 
-function modal(body, okText, onOk) {
-  const el = $('modal');
-  el.innerHTML = '<form>' + body + '<div class="actions"><button type="button" data-cancel>' + t('cancel') +
-    '</button><button class="primary">' + esc(okText) + '</button></div></form>';
-  el.hidden = false;
-  on('[data-cancel]', () => { el.hidden = true; }, el);
-  el.querySelector('form').onsubmit = async (event) => {
-    event.preventDefault();
-    haptic();
-    const ok = el.querySelector('.primary');
-    ok.disabled = true;
-    const mine = seq;
-    try {
-      await onOk();
-      haptic('success');
-      if (mine === seq) render();
-    } catch (e) {
-      showError(e);
-      ok.disabled = false;
+function toast(message) {
+  const el = $('toast'); el.textContent = message; el.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
+}
+function showError(error) { toast(t(error.message || 'server_error')); }
+function haptic(kind) {
+  if (!tg || !tg.HapticFeedback || !tg.isVersionAtLeast('6.1')) return;
+  if (kind) tg.HapticFeedback.notificationOccurred(kind); else tg.HapticFeedback.impactOccurred('light');
+}
+function screen(title, html) { $('title').textContent = title; $('app').innerHTML = html; }
+function go(name, params) { state.stack.push(Object.assign({ name: name }, params || {})); render(); }
+function back() {
+  if (!$('modal').hidden) { $('modal').hidden = true; return; }
+  if (state.stack.length > 1) { state.stack.pop(); render(); }
+}
+function setTab(name) { state.stack = [{ name: name }]; render(); }
+function bind(selector, handler, root) {
+  (root || $('app')).querySelectorAll(selector).forEach((el) => { el.onclick = (event) => { if (event.target.closest('input,select,textarea')) return; haptic(); handler(el, event); }; });
+}
+function applyTheme() {
+  const theme = state.settings.theme === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', theme);
+  document.documentElement.style.colorScheme = theme;
+}
+function renderNav() {
+  const nav = $('bottomNav');
+  const root = state.stack.length === 1;
+  nav.hidden = !root;
+  nav.querySelectorAll('[data-tab]').forEach((el) => {
+    el.classList.toggle('active', root && el.dataset.tab === state.stack[0].name);
+    const label = el.querySelector('[data-nav-label]'); if (label) label.textContent = t(el.dataset.tab);
+  });
+}
+function render() {
+  seq++;
+  state.charts.forEach((chart) => chart.destroy()); state.charts = [];
+  $('modal').hidden = true;
+  renderNav();
+  const view = state.stack[state.stack.length - 1];
+  const routes = { home: homeScreen, calendar: calendarScreen, wallet: walletScreen, profile: profileScreen, history: historyScreen, analytics: analyticsScreen, pick: pickScreen, operationForm: operationFormScreen, eventChooser: eventChooserScreen, eventForm: eventFormScreen };
+  (routes[view.name] || homeScreen)(view);
+  $('backBtn').hidden = state.stack.length === 1;
+  if (nativeUi) { if (state.stack.length > 1) tg.BackButton.show(); else tg.BackButton.hide(); }
+}
+
+function greeting() {
+  const hour = new Date().getHours();
+  const key = hour >= 5 && hour < 12 ? 'goodMorning' : hour >= 12 && hour < 18 ? 'goodDay' : hour >= 18 && hour < 23 ? 'goodEvening' : 'goodNight';
+  return t(key) + (state.settings.display_name ? ', ' + esc(state.settings.display_name) : '');
+}
+function dateRange(center, before, after) { return Array.from({ length: before + after + 1 }, (_, i) => addDays(fromIso(center), i - before)); }
+function eventOrder(a, b) { return a.date.localeCompare(b.date) || (a.start_time || '99:99').localeCompare(b.start_time || '99:99'); }
+function eventTitle(event) { return event.type === 'shift' ? t('shift') : event.title; }
+function eventChipLabel(event) {
+  if (event.type === 'shift') return event.start_time.slice(0, 5) + '–' + event.end_time.slice(0, 5);
+  return (event.start_time ? event.start_time.slice(0, 5) + ' ' : '') + event.title;
+}
+function eventTime(event) {
+  if (event.type === 'shift') return event.start_time + '–' + event.end_time;
+  if (event.start_time && event.end_time) return event.start_time + '–' + event.end_time;
+  return event.start_time || '';
+}
+
+async function homeScreen() {
+  screen(t('home'), '<div class="greeting">' + greeting() + '</div><section id="homeWeek"></section><section id="homeToday"></section>' +
+    '<section class="panel"><h2>' + t('quick') + '</h2><button class="quick-action" id="quickOperation"><span class="action-icon">↗</span><span>' + t('addOperation') + '</span></button>' +
+    '<button class="quick-action" id="quickEvent"><span class="action-icon">＋</span><span>' + t('addEvent') + '</span></button></section>');
+  const today = toIso(new Date());
+  const dates = dateRange(today, 3, 3);
+  const weekFrom = toIso(dates[0]), weekTo = toIso(dates[6]);
+  bind('#quickOperation', () => setTab('wallet'));
+  bind('#quickEvent', () => { state.returnTab = 'home'; state.selectedDate = today; go('eventChooser', { date: today }); });
+  try {
+    const schedule = await api('getSchedule', { from: weekFrom, to: weekTo, month: today.slice(0, 7) });
+    const events = schedule.events || [];
+    if (state.stack[state.stack.length - 1].name !== 'home') return;
+    $('homeWeek').innerHTML = '<section class="panel"><div class="section-heading"><h2>' + t('thisWeek') + '</h2></div><div class="week-strip">' + dates.map((d) => {
+      const iso = toIso(d), has = events.some((event) => event.date === iso);
+      return '<button class="week-day ' + (iso === today ? 'selected' : '') + '" data-week-date="' + iso + '"><small>' + esc(fmtDayShort(d)) + '</small><b>' + d.getDate() + '</b>' + (has ? '<i></i>' : '') + '</button>';
+    }).join('') + '</div></section>';
+    $('homeToday').innerHTML = '<section class="panel"><h2>' + t('today') + '</h2>' + homeEventList(events.filter((event) => event.date === today)) + '</section>';
+    bind('[data-week-date]', (el) => { state.calendarMonth = el.dataset.weekDate.slice(0, 7); state.selectedDate = el.dataset.weekDate; setTab('calendar'); });
+    bind('[data-home-event]', (el) => openEvent(el.dataset.type, events.find((event) => event.id === el.dataset.id && event.date === el.dataset.date), 'home'));
+    bind('[data-home-done]', async (el) => {
+      const event = events.find((item) => item.id === el.dataset.id && item.date === el.dataset.date);
+      try { await api('setTaskDone', { id: event.id, occurrence_date: event.date, done: !event.done }); homeScreen(); }
+      catch (error) { showError(error); }
+    });
+  } catch (error) { $('homeWeek').innerHTML = errorBox(error); }
+}
+function homeEventList(events) {
+  const rows = events.slice().sort(eventOrder);
+  if (!rows.length) return '<div class="empty-inline">' + t('noEvents') + '</div>';
+  return rows.map((event) => '<div class="agenda-row detail-row">' +
+    (event.type === 'task' ? '<button class="done-toggle" data-home-done data-id="' + esc(event.id) + '" data-date="' + esc(event.date) + '" aria-pressed="' + (event.done ? 'true' : 'false') + '">' + (event.done ? '✓' : '') + '</button>' : '<span class="shift-marker">◷</span>') +
+    '<button class="agenda-content" data-home-event data-id="' + esc(event.id) + '" data-date="' + esc(event.date) + '" data-type="' + event.type + '"><span class="agenda-time">' + esc(eventTime(event) || '—') + '</span><span class="agenda-name ' + event.type + '">' + esc(eventTitle(event)) + (event.done ? ' · ' + t('doneMark') : '') + '</span>' +
+    (event.type === 'shift' ? '<span class="agenda-pay">' + money(event.earnings) + '</span>' : '') + '</button></div>').join('');
+}
+
+function monthShiftForecast(forecast) {
+  return '<button class="forecast-line" id="forecastDetails"><span>' + t('monthForecast') + '</span><b>' + money(forecast.amount) + '</b><span class="chevron">›</span></button>';
+}
+async function calendarScreen() {
+  const today = toIso(new Date());
+  if (!state.calendarMonth) state.calendarMonth = (state.selectedDate || today).slice(0, 7);
+  if (!state.selectedDate) state.selectedDate = today;
+  const month = state.calendarMonth;
+  const first = fromIso(month + '-01');
+  const firstOffset = (first.getDay() + 6) % 7;
+  const gridStart = addDays(first, -firstOffset);
+  const gridEnd = addDays(gridStart, 41);
+  screen(t('calendar'), '<div class="month-nav"><button id="prevMonth" aria-label="‹">‹</button><b>' + esc(fmtMonth(month)) + '</b><button id="nextMonth" aria-label="›">›</button></div>' +
+    '<div id="forecast"></div><div class="calendar-grid"><div class="weekday-labels">' + weekdayLabels() + '</div><div id="monthCells" class="month-cells"><div class="spinner"></div></div></div>' +
+    '<section class="panel selected-day-panel"><div class="section-heading"><h2>' + esc(dayHeading(state.selectedDate)) + '</h2><button class="small-add" id="addSelectedEvent">＋</button></div><div id="dayEvents"></div></section>');
+  $('prevMonth').onclick = () => changeMonth(-1);
+  $('nextMonth').onclick = () => changeMonth(1);
+  bind('#addSelectedEvent', () => { state.returnTab = 'calendar'; go('eventChooser', { date: state.selectedDate }); });
+  try {
+    const schedule = await api('getSchedule', { from: toIso(gridStart), to: toIso(gridEnd), month: month });
+    if (state.stack[state.stack.length - 1].name !== 'calendar') return;
+    $('forecast').innerHTML = monthShiftForecast(schedule.forecast);
+    bind('#forecastDetails', () => showModal('<h2>' + t('forecastDetails') + '</h2><div class="forecast-total">' + money(schedule.forecast.amount) + '</div>' +
+      '<div class="item"><span>' + t('hours') + '</span><b>' + esc(schedule.forecast.hours) + '</b></div><div class="item"><span>' + t('shifts') + '</span><b>' + schedule.forecast.shifts + '</b></div>' +
+      '<div class="item"><span>' + t('bonuses') + '</span><b>' + money(schedule.forecast.bonus) + '</b></div>', t('cancel')));
+    const events = schedule.events || [];
+    const monthCells = [];
+    for (let i = 0; i < 42; i++) {
+      const date = addDays(gridStart, i), iso = toIso(date);
+      if (date.getMonth() !== first.getMonth() && i >= 35) continue;
+      const dayEvents = events.filter((event) => event.date === iso).sort(eventOrder);
+      const chipsHtml = dayEvents.slice(0, 4).map((event) => '<span class="event-chip ' + event.type + (event.done ? ' complete' : '') + '">' + esc(eventChipLabel(event)) + '</span>').join('');
+      const overflow = dayEvents.length > 4 ? '<span class="event-overflow">+' + (dayEvents.length - 4) + '</span>' : '';
+      monthCells.push('<button class="day-cell ' + (date.getMonth() !== first.getMonth() ? 'outside ' : '') + (iso === state.selectedDate ? 'selected ' : '') + (iso === today ? 'today ' : '') + '" data-date="' + iso + '"><b>' + date.getDate() + '</b><span class="cell-events">' + chipsHtml + overflow + '</span></button>');
     }
+    $('monthCells').innerHTML = monthCells.join('');
+    bind('[data-date]', (el) => { state.selectedDate = el.dataset.date; render(); });
+    const selected = events.filter((event) => event.date === state.selectedDate).sort(eventOrder);
+    $('dayEvents').innerHTML = selected.length ? selected.map((event) => agendaRow(event, state.selectedDate)).join('') : '<div class="empty-inline">' + t('noEvents') + '</div>';
+    bind('[data-edit-event]', (el) => openEvent(el.dataset.type, selected.find((event) => event.id === el.dataset.id), 'calendar'));
+    bind('[data-done-event]', async (el) => {
+      const event = selected.find((item) => item.id === el.dataset.id);
+      try { await api('setTaskDone', { id: event.id, occurrence_date: state.selectedDate, done: !event.done }); render(); }
+      catch (error) { showError(error); }
+    });
+  } catch (error) {
+    $('monthCells').innerHTML = errorBox(error); $('dayEvents').innerHTML = '';
+  }
+}
+function weekdayLabels() {
+  const labels = state.settings.lang === 'ru' ? ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  return labels.map((label) => '<span>' + label + '</span>').join('');
+}
+function dayHeading(iso) {
+  const d = fromIso(iso);
+  const weekday = new Intl.DateTimeFormat(state.settings.lang === 'ru' ? 'ru-RU' : 'en-US', { weekday: 'long' }).format(d);
+  return d.getDate() + ' ' + new Intl.DateTimeFormat(state.settings.lang === 'ru' ? 'ru-RU' : 'en-US', { month: 'long' }).format(d) + ' · ' + weekday;
+}
+function agendaRow(event, date) {
+  return '<div class="agenda-row detail-row">' + (event.type === 'task' ? '<button class="done-toggle" data-done-event data-id="' + esc(event.id) + '" ' + (event.done ? 'aria-pressed="true"' : 'aria-pressed="false"') + '>' + (event.done ? '✓' : '') + '</button>' : '<span class="shift-marker">◷</span>') +
+    '<button class="agenda-content" data-edit-event data-type="' + event.type + '" data-id="' + esc(event.id) + '"><span class="agenda-time">' + esc(eventTime(event) || '—') + '</span><span class="agenda-name ' + event.type + '">' + esc(eventTitle(event)) + '</span>' +
+    (event.type === 'shift' ? '<small class="agenda-pay">' + money(event.earnings) + '</small>' : '') + '</button></div>';
+}
+function changeMonth(amount) {
+  const d = fromIso(state.calendarMonth + '-01'); d.setMonth(d.getMonth() + amount);
+  state.calendarMonth = toIso(d).slice(0, 7);
+  const day = Number(state.selectedDate.slice(8, 10));
+  const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  state.selectedDate = state.calendarMonth + '-' + pad(Math.min(day || 1, last));
+  render();
+}
+
+function eventChooserScreen(view) {
+  state.selectedDate = view.date || state.selectedDate || toIso(new Date());
+  screen(t('addEvent'), '<h2>' + t('chooseEvent') + '</h2><div class="choice-grid"><button class="choice-card" data-event-type="task"><b>✓</b><span>' + t('task') + '</span></button>' +
+    '<button class="choice-card" data-event-type="shift"><b>◷</b><span>' + t('shift') + '</span></button></div>');
+  bind('[data-event-type]', (el) => go('eventForm', { type: el.dataset.eventType, date: state.selectedDate, returnTab: state.returnTab }));
+}
+function openEvent(type, event, returnTab) {
+  state.returnTab = returnTab;
+  go('eventForm', { type: type, event: event || null, date: event ? event.date : state.selectedDate, returnTab: returnTab });
+}
+function eventFormScreen(view) {
+  const event = view.event;
+  const isTask = view.type === 'task';
+  const date = event && event.series_date ? event.series_date : (event ? event.date : view.date || state.selectedDate || toIso(new Date()));
+  const reminder = event ? event.reminder_enabled : false;
+  const reminderMinutes = event && event.reminder_minutes ? Number(event.reminder_minutes) : 15;
+  screen(isTask ? t('task') : t('shift'), '<form id="eventForm" class="form-panel">' +
+    (isTask ? '<label>' + t('title') + '</label><input id="eventTitle" maxlength="80" required value="' + esc(event ? event.title : '') + '">' : '') +
+    '<label>' + t('date') + '</label><input id="eventDate" type="date" required value="' + date + '">' +
+    '<div class="two-fields"><div><label>' + t('start') + '</label><input id="eventStart" type="time" ' + (isTask ? '' : 'required') + ' value="' + esc(event ? event.start_time : '') + '"></div>' +
+    (isTask ? '<div><label>' + t('end') + ' (' + t('optional') + ')</label><input id="eventEnd" type="time" value="' + esc(event ? event.end_time : '') + '"></div>' : '<div><label>' + t('end') + '</label><input id="eventEnd" type="time" required value="' + esc(event ? event.end_time : '') + '"></div>') + '</div>' +
+    (isTask ? '<label>' + t('description') + ' (' + t('optional') + ')</label><textarea id="eventDescription" maxlength="500">' + esc(event ? event.description : '') + '</textarea>' +
+      '<label>' + t('repeat') + '</label><select id="repeatRule"><option value="none">' + t('repeatNone') + '</option><option value="daily">' + t('repeatDaily') + '</option><option value="weekly">' + t('repeatWeekly') + '</option><option value="monthly">' + t('repeatMonthly') + '</option></select>' +
+      '<label>' + t('repeatUntil') + ' (' + t('optional') + ')</label><input id="repeatUntil" type="date" value="' + esc(event ? event.repeat_until : '') + '">'
+      : '<label>' + t('rate') + '</label><input id="hourlyRate" inputmode="decimal" required value="' + (event ? esc(event.hourly_rate) : (state.settings.hourly_rate === '' ? '' : esc(state.settings.hourly_rate))) + '">' +
+        '<small class="muted">' + t('perShift') + '</small><label>' + t('bonus') + '</label><input id="shiftBonus" inputmode="decimal" value="' + (event ? esc(event.bonus) : '0') + '">' +
+        '<div id="shiftEstimate" class="shift-estimate"></div>') +
+    '<div class="reminder-box"><label class="switch-label"><input id="reminderEnabled" type="checkbox" ' + (reminder ? 'checked' : '') + '><span>' + t('reminder') + '</span></label>' +
+    '<select id="reminderMinutes" ' + (reminder ? '' : 'disabled') + '><option value="5">' + t('before5') + '</option><option value="15">' + t('before15') + '</option><option value="30">' + t('before30') + '</option><option value="60">' + t('before60') + '</option></select></div>' +
+    '<button class="primary wide" type="submit">' + t('save') + '</button>' +
+    (event ? '<button class="danger-button wide" type="button" id="deleteEvent">' + t('delete') + '</button>' : '') + '</form>');
+  if (isTask) {
+    $('repeatRule').value = event ? (event.repeat_rule || 'none') : 'none';
+    $('repeatRule').onchange = () => { $('repeatUntil').disabled = $('repeatRule').value === 'none'; };
+    $('repeatUntil').disabled = $('repeatRule').value === 'none';
+  } else {
+    $('hourlyRate').oninput = updateShiftEstimate; $('shiftBonus').oninput = updateShiftEstimate;
+    $('eventStart').onchange = updateShiftEstimate; $('eventEnd').onchange = updateShiftEstimate; updateShiftEstimate();
+  }
+  $('reminderEnabled').onchange = () => { $('reminderMinutes').disabled = !$('reminderEnabled').checked; };
+  $('reminderMinutes').value = String(reminderMinutes);
+  $('eventForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const data = {
+      date: $('eventDate').value, start_time: $('eventStart').value, end_time: $('eventEnd').value,
+      reminder_enabled: $('reminderEnabled').checked, reminder_minutes: Number($('reminderMinutes').value)
+    };
+    if (data.reminder_enabled && !data.start_time) return showError(new Error('reminder_time_required'));
+    const action = view.event ? 'update' : 'add';
+    if (isTask) {
+      data.title = $('eventTitle').value; data.description = $('eventDescription').value;
+      data.repeat_rule = $('repeatRule').value; data.repeat_until = $('repeatUntil').value;
+      if (event && event.series_date) data.date = event.series_date;
+    } else {
+      data.hourly_rate = Number($('hourlyRate').value.replace(',', '.'));
+      data.bonus = Number(($('shiftBonus').value || '0').replace(',', '.'));
+    }
+    try {
+      await api(action + (isTask ? 'Task' : 'Shift'), Object.assign({ id: event ? event.id : undefined }, data));
+      toast(t('saved')); state.selectedDate = event ? event.date : data.date;
+      state.calendarMonth = state.selectedDate.slice(0, 7); setTab(view.returnTab || state.returnTab || 'calendar');
+    } catch (error) { showError(error); }
+  };
+  if (event) bind('#deleteEvent', async () => {
+    try { await api('delete' + (isTask ? 'Task' : 'Shift'), { id: event.id }); toast(t('delete')); setTab(view.returnTab || 'calendar'); }
+    catch (error) { showError(error); }
+  });
+}
+function updateShiftEstimate() {
+  if (!$('shiftEstimate')) return;
+  const start = $('eventStart').value, end = $('eventEnd').value;
+  let hours = 0;
+  if (start && end && start !== end) {
+    const a = Number(start.slice(0, 2)) * 60 + Number(start.slice(3, 5));
+    let b = Number(end.slice(0, 2)) * 60 + Number(end.slice(3, 5)); if (b <= a) b += 1440;
+    hours = (b - a) / 60;
+  }
+  const rate = Number(($('hourlyRate').value || '0').replace(',', '.')) || 0;
+  const bonus = Number(($('shiftBonus').value || '0').replace(',', '.')) || 0;
+  $('shiftEstimate').innerHTML = '<small>' + t('shiftPay') + '</small><b>' + money(hours * rate + bonus) + '</b><span>' + hours.toFixed(2).replace(/0+$/, '').replace(/\.$/, '') + ' × ' + money(rate) + ' + ' + money(bonus) + '</span>';
+}
+
+function walletScreen() {
+  screen(t('wallet'), '<h2>' + t('thisMonth') + '</h2><div id="walletSummary"><div class="spinner"></div></div><h2>' + t('operationType') + '</h2><div class="wallet-actions">' +
+    TYPES.map((type) => '<button class="wallet-action ' + type + '" data-operation="' + type + '">' + t(type) + '</button>').join('') + '</div>' +
+    '<div class="quick-links"><button data-wallet-link="history">' + t('history') + '</button><button data-wallet-link="analytics">' + t('analytics') + '</button></div>');
+  bind('[data-operation]', (el) => go('pick', { type: el.dataset.operation }));
+  bind('[data-wallet-link]', (el) => go(el.dataset.walletLink));
+  api('getStats', { period: monthRange() }).then((s) => { if ($('walletSummary')) $('walletSummary').innerHTML = summaryHtml(s.totals); }).catch((e) => { if ($('walletSummary')) $('walletSummary').innerHTML = errorBox(e); });
+}
+function monthRange() {
+  const d = new Date(); const first = new Date(d.getFullYear(), d.getMonth(), 1), last = new Date(d.getFullYear(), d.getMonth() + 1, 0);
+  return { from: toIso(first), to: toIso(last) };
+}
+function filterRange(filter) {
+  const now = new Date(), today = toIso(now);
+  if (filter.period === 'today') return { from: today, to: today };
+  if (filter.period === 'week') {
+    const monday = addDays(now, -((now.getDay() + 6) % 7));
+    return { from: toIso(monday), to: toIso(addDays(monday, 6)) };
+  }
+  if (filter.period === 'month') return monthRange();
+  if (filter.period === 'custom') return { from: filter.from, to: filter.to };
+  return { from: '', to: '' };
+}
+function periodControls(filter, includeAll) {
+  const items = [['today', t('todayFilter')], ['week', t('weekFilter')], ['month', t('monthFilter')]];
+  if (includeAll) items.unshift(['all', t('all')]);
+  items.push(['custom', t('custom')]);
+  return '<div class="chips filter-chips">' + items.map((x) => '<button data-period="' + x[0] + '" class="' + (filter.period === x[0] ? 'active' : '') + '">' + x[1] + '</button>').join('') + '</div>' +
+    (filter.period === 'custom' ? '<div class="two-fields"><div><label>' + t('from') + '</label><input type="date" data-filter-date="from" value="' + esc(filter.from) + '"></div><div><label>' + t('to') + '</label><input type="date" data-filter-date="to" value="' + esc(filter.to) + '"></div></div>' : '');
+}
+function bindPeriodControls(filter) {
+  bind('[data-period]', (el) => {
+    filter.period = el.dataset.period;
+    if (filter.period === 'custom' && !filter.from) { const range = monthRange(); filter.from = range.from; filter.to = toIso(new Date()); }
+    render();
+  });
+  $('app').querySelectorAll('[data-filter-date]').forEach((el) => { el.onchange = () => { filter[el.dataset.filterDate] = el.value; render(); }; });
+}
+function summaryHtml(totals) {
+  return '<div class="card summary"><div><small>' + t('incomes') + '</small><b class="income">' + money(totals.income) + '</b></div><div><small>' + t('expenses') + '</small><b class="expense">' + money(totals.expense) + '</b></div><div><small>' + t('savings') + '</small><b>' + money(totals.saving) + '</b></div><div><small>' + t('net') + '</small><b class="' + (totals.net < 0 ? 'expense' : 'income') + '">' + money(totals.net) + '</b></div></div>';
+}
+function pickScreen(view) {
+  const categories = state.categories.filter((c) => c.is_active && c.type === view.type);
+  screen(t(view.type), '<h2>' + t(categories.length ? 'chooseCategory' : 'noCategories') + '</h2><div class="category-grid">' + categories.map((c) => '<button data-cat-id="' + esc(c.id) + '">' + esc(catLabel(c)) + '</button>').join('') + '</div>' +
+    '<button class="wide" id="manageCategories">' + t('addCategory') + '</button>');
+  bind('[data-cat-id]', (el) => go('operationForm', { type: view.type, category: categories.find((c) => c.id === el.dataset.catId) }));
+  bind('#manageCategories', () => setTab('profile'));
+}
+function operationFormScreen(view) {
+  const today = toIso(new Date());
+  screen(t(view.type) + ' · ' + esc(catLabel(view.category)), '<form id="operationForm" class="form-panel"><label>' + t('amount') + ' · ' + esc(state.settings.currency) + '</label><input id="operationAmount" inputmode="decimal" required placeholder="0">' +
+    '<label>' + t('comment') + ' (' + t('optional') + ')</label><input id="operationComment" maxlength="200"><label>' + t('date') + '</label><input id="operationDate" type="date" required value="' + today + '"><button class="primary wide" type="submit">' + t('save') + '</button></form>');
+  $('operationForm').onsubmit = async (e) => {
+    e.preventDefault(); const raw = $('operationAmount').value.replace(/\s/g, '').replace(',', '.');
+    if (!/^\d{1,12}(\.\d{1,2})?$/.test(raw) || Number(raw) <= 0) return showError(new Error('bad_amount'));
+    try { await api('addOperation', { type: view.type, category: view.category.name, amount: Number(raw), comment: $('operationComment').value, date: $('operationDate').value }); toast(t('saved')); setTab('wallet'); }
+    catch (error) { showError(error); }
   };
 }
 
-function categoryModal(type, cat) {
-  modal('<label>' + t('name') + '</label><input id="catName" maxlength="40" value="' + esc(cat ? cat.name : '') + '">' +
-    '<label>' + t('emoji') + ' (' + t('optional') + ')</label><input id="catEmoji" maxlength="16" value="' + esc(cat ? cat.emoji : '') + '">',
-    t(cat ? 'save' : 'add'), async () => {
-      const data = { name: $('catName').value, emoji: $('catEmoji').value };
-      state.categories = cat
-        ? await api('renameCategory', Object.assign({ id: cat.id }, data))
-        : await api('addCategory', Object.assign({ type: type }, data));
-      state.history.categories = [];
-    });
-  $('catName').focus();
+function profileScreen() {
+  const s = state.settings;
+  screen(t('profile'), '<form id="profileForm" class="form-panel"><label>' + t('name') + ' (' + t('optional') + ')</label><input id="profileName" maxlength="40" value="' + esc(s.display_name) + '">' +
+    '<label>' + t('rate') + ' (' + t('optional') + ')</label><input id="profileRate" inputmode="decimal" value="' + (s.hourly_rate === '' ? '' : esc(s.hourly_rate)) + '">' +
+    '<label>' + t('currency') + '</label><input id="profileCurrency" maxlength="8" value="' + esc(s.currency) + '">' +
+    '<label>' + t('language') + '</label><div class="segmented"><button type="button" data-lang="ru" class="' + (s.lang === 'ru' ? 'active' : '') + '">Русский</button><button type="button" data-lang="en" class="' + (s.lang === 'en' ? 'active' : '') + '">English</button></div>' +
+    '<label>' + t('theme') + '</label><div class="segmented"><button type="button" data-theme="dark" class="' + (s.theme === 'dark' ? 'active' : '') + '">' + t('dark') + '</button><button type="button" data-theme="light" class="' + (s.theme === 'light' ? 'active' : '') + '">' + t('light') + '</button></div>' +
+    '<button class="primary wide" type="submit">' + t('saveProfile') + '</button></form><section class="panel category-settings"><h2>' + t('categories') + '</h2><div id="profileCategories"></div></section>');
+  bind('[data-lang]', async (el) => { await saveProfile({ lang: el.dataset.lang }); });
+  bind('[data-theme]', async (el) => { await saveProfile({ theme: el.dataset.theme }); });
+  $('profileForm').onsubmit = async (e) => { e.preventDefault(); await saveProfile({ display_name: $('profileName').value, hourly_rate: $('profileRate').value.replace(',', '.'), currency: $('profileCurrency').value }); };
+  renderCategories();
 }
-
-function drawStats(s) {
-  $('result').innerHTML = summaryHtml(s.totals) +
-    '<div class="card"><small>' + t('savingsAll') + '</small><br><b class="saving">' + money(s.savingsAllTime) + '</b></div>' +
-    '<h2>' + t('byCategory') + '</h2>' +
-    (s.byCategory.length
-      ? '<div class="chart"><canvas id="pie"></canvas></div>' + s.byCategory.map((c) =>
-        '<div class="item"><div class="info">' + esc(catLabel(c)) + '</div><div class="sum">' + money(c.amount) + '</div></div>').join('')
-      : '<div class="empty">' + t('empty') + '</div>') +
-    '<h2>' + t('dynamics') + '</h2>' +
-    (s.daily.length ? '<div class="chart"><canvas id="line"></canvas></div>' : '<div class="empty">' + t('empty') + '</div>');
-  const mine = seq;
-  (window.Chart ? Promise.resolve() : loadScript(CHART_URL)).then(() => {
-    if (mine !== seq) return;
-    if (!window.Chart) return toast(t('chartError'));
-    drawCharts(s);
+async function saveProfile(patch) {
+  try { state.settings = await api('updateSettings', patch); applyTheme(); toast(t('saved')); render(); }
+  catch (error) { showError(error); }
+}
+function renderCategories() {
+  const target = $('profileCategories'); if (!target) return;
+  target.innerHTML = TYPES.map((type) => '<details><summary>' + t(PLURAL[type]) + '</summary>' +
+    state.categories.filter((c) => c.type === type && c.is_active).map((c) => '<div class="category-row"><span>' + esc(catLabel(c)) + '</span><button data-rename-cat="' + esc(c.id) + '">✎</button><button data-delete-cat="' + esc(c.id) + '">×</button></div>').join('') +
+    '<button class="wide" data-new-cat="' + type + '">＋ ' + t('addCategory') + '</button></details>').join('');
+  bind('[data-new-cat]', (el) => categoryDialog(el.dataset.newCat));
+  bind('[data-rename-cat]', (el) => { const c = state.categories.find((item) => item.id === el.dataset.renameCat); categoryDialog(c.type, c); });
+  bind('[data-delete-cat]', async (el) => {
+    const c = state.categories.find((item) => item.id === el.dataset.deleteCat);
+    showConfirm(t('confirmDelete').replace('{name}', c.name), async () => { state.categories = await api('deleteCategory', { id: c.id }); render(); });
   });
 }
-
-function drawCharts(s) {
-  const css = getComputedStyle(document.documentElement);
-  const color = (name) => css.getPropertyValue(name).trim();
-  Chart.defaults.color = color('--hint');
-  const base = { responsive: true, maintainAspectRatio: false };
-  const tooltip = (label) => ({ callbacks: { label: label } });
-  if (s.byCategory.length) {
-    charts.push(new Chart($('pie'), {
-      type: 'doughnut',
-      data: { labels: s.byCategory.map(catLabel), datasets: [{ data: s.byCategory.map((c) => c.amount), backgroundColor: s.byCategory.map((c, i) => COLORS[i % COLORS.length]), borderWidth: 0 }] },
-      options: Object.assign({ cutout: '62%', plugins: { legend: { position: 'bottom' }, tooltip: tooltip((c) => c.label + ': ' + money(c.raw)) } }, base)
-    }));
-  }
-  if (s.daily.length) {
-    charts.push(new Chart($('line'), {
-      type: 'line',
-      data: {
-        labels: s.daily.map((d) => fmtDate(d.date)),
-        datasets: TYPES.map((type) => ({ label: t(PLURAL[type]), data: s.daily.map((d) => d[type]), borderColor: color('--' + type), backgroundColor: color('--' + type), tension: 0.25, pointRadius: s.daily.length > 40 ? 0 : 3 }))
-      },
-      options: Object.assign({
-        interaction: { mode: 'index', intersect: false },
-        scales: {
-          y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.06)' } },
-          x: { grid: { display: false }, ticks: { maxTicksLimit: 6, callback: function (v) { return this.getLabelForValue(v).slice(0, 5); } } }
-        },
-        plugins: { legend: { position: 'bottom' }, tooltip: tooltip((c) => c.dataset.label + ': ' + money(c.raw)) }
-      }, base)
-    }));
-  }
+function categoryDialog(type, category) {
+  $('modal').innerHTML = '<form id="categoryForm" class="dialog"><h2>' + t('categories') + '</h2><label>' + t('title') + '</label><input id="categoryName" maxlength="40" required value="' + esc(category ? category.name : '') + '"><label>' + t('emoji') + '</label><input id="categoryEmoji" maxlength="16" value="' + esc(category ? category.emoji : '') + '"><div class="form-actions"><button type="button" id="closeModal">' + t('cancel') + '</button><button class="primary" type="submit">' + t('save') + '</button></div></form>';
+  $('modal').hidden = false; $('closeModal').onclick = () => { $('modal').hidden = true; };
+  $('categoryForm').onsubmit = async (e) => {
+    e.preventDefault(); const data = { name: $('categoryName').value, emoji: $('categoryEmoji').value };
+    try { state.categories = category ? await api('renameCategory', Object.assign({ id: category.id }, data)) : await api('addCategory', Object.assign({ type: type }, data)); $('modal').hidden = true; render(); }
+    catch (error) { showError(error); }
+  };
+}
+function showConfirm(message, onYes) {
+  $('modal').innerHTML = '<div class="dialog"><p>' + esc(message) + '</p><div class="form-actions"><button id="cancelConfirm">' + t('cancel') + '</button><button class="danger-button" id="yesConfirm">' + t('delete') + '</button></div></div>';
+  $('modal').hidden = false; $('cancelConfirm').onclick = () => { $('modal').hidden = true; };
+  $('yesConfirm').onclick = async () => { try { await onYes(); $('modal').hidden = true; } catch (error) { showError(error); } };
+}
+function showModal(content, closeText) {
+  $('modal').innerHTML = '<div class="dialog">' + content + '<div class="form-actions"><button id="closeInfo">' + esc(closeText || t('cancel')) + '</button></div></div>';
+  $('modal').hidden = false;
+  $('closeInfo').onclick = () => { $('modal').hidden = true; };
 }
 
-/* ---------- Запуск ---------- */
+function historyScreen() {
+  const f = state.history;
+  const available = state.categories.filter((c) => !f.type || c.type === f.type);
+  screen(t('history'), '<div class="chips filter-chips">' + [['', t('all')]].concat(TYPES.map((type) => [type, t(type)])).map((x) => '<button data-history-type="' + x[0] + '" class="' + (f.type === x[0] ? 'active' : '') + '">' + x[1] + '</button>').join('') + '</div>' +
+    periodControls(f, true) + (available.length ? '<h2>' + t('categories') + '</h2><div class="chips filter-chips">' + available.map((c) => '<button data-history-cat="' + esc(c.type + '|' + c.name) + '" class="' + (f.categories.indexOf(c.type + '|' + c.name) >= 0 ? 'active' : '') + '">' + esc(catLabel(c) + (c.is_active ? '' : ' · ' + t('deletedMark'))) + '</button>').join('') + '</div>' : '') + '<div id="historyRows"><div class="spinner"></div></div>');
+  bind('[data-history-type]', (el) => { state.history.type = el.dataset.historyType; historyScreen(); });
+  bind('[data-history-cat]', (el) => { const key = el.dataset.historyCat; f.categories = f.categories.includes(key) ? f.categories.filter((x) => x !== key) : f.categories.concat(key); historyScreen(); });
+  bindPeriodControls(f);
+  const filters = Object.assign({}, filterRange(f), { type: f.type, categories: f.categories });
+  api('getOperations', { filters: filters }).then((data) => {
+    if (!$('historyRows')) return;
+    const emoji = {}; state.categories.forEach((c) => { emoji[c.type + '|' + c.name] = c.emoji; });
+    const rowHtml = (item) => '<div class="item"><span class="item-name">' + esc(catLabel({ name: item.category, emoji: emoji[item.type + '|' + item.category] })) + '<small>' + fmtDate(item.date) + (item.comment ? ' · ' + esc(item.comment) : '') + '</small></span><b class="' + item.type + '">' + money(item.amount) + '</b></div>';
+    let offset = data.items.length;
+    $('historyRows').innerHTML = summaryHtml(data.totals) + '<h2>' + t('found') + ': ' + data.count + '</h2><div id="historyList">' + (data.items.map(rowHtml).join('') || '<div class="empty-inline">' + t('noData') + '</div>') + '</div>' +
+      '<button class="wide" id="historyMore" ' + (offset >= data.count ? 'hidden' : '') + '>' + t('more') + '</button>';
+    bind('#historyMore', async (button) => {
+      button.disabled = true;
+      try {
+        const next = await api('getOperations', { filters: Object.assign({ offset: offset }, filters) });
+        offset += next.items.length;
+        $('historyList').insertAdjacentHTML('beforeend', next.items.map(rowHtml).join(''));
+        button.hidden = offset >= next.count || !next.items.length;
+      } catch (error) { showError(error); }
+      button.disabled = false;
+    });
+  }).catch((error) => { if ($('historyRows')) $('historyRows').innerHTML = errorBox(error); });
+}
+function analyticsScreen() {
+  const f = state.analytics;
+  screen(t('analytics'), periodControls(f, true) + '<div id="analyticsData"><div class="spinner"></div></div>');
+  bindPeriodControls(f);
+  api('getStats', { period: filterRange(f) }).then(drawStats).catch((error) => { if ($('analyticsData')) $('analyticsData').innerHTML = errorBox(error); });
+}
+function drawStats(data) {
+  $('analyticsData').innerHTML = summaryHtml(data.totals) + '<section class="panel"><small>' + t('savingsAll') + '</small><b class="saving-total">' + money(data.savingsAllTime) + '</b></section>' + '<h2>' + t('byCategory') + '</h2>' + (data.byCategory.length ? '<canvas id="pieChart"></canvas>' : '<div class="empty-inline">' + t('noData') + '</div>') + '<h2>' + t('dynamics') + '</h2>' + (data.daily.length ? '<canvas id="lineChart"></canvas>' : '<div class="empty-inline">' + t('noData') + '</div>');
+  if (!window.Chart) return;
+  const css = getComputedStyle(document.documentElement), color = (key) => css.getPropertyValue(key).trim();
+  Chart.defaults.color = color('--hint');
+  if (data.byCategory.length) state.charts.push(new Chart($('pieChart'), { type: 'pie', data: { labels: data.byCategory.map((x) => x.name), datasets: [{ data: data.byCategory.map((x) => x.amount), backgroundColor: COLORS, borderWidth: 0 }] }, options: { responsive: true } }));
+  if (data.daily.length) state.charts.push(new Chart($('lineChart'), { type: 'line', data: { labels: data.daily.map((x) => x.date), datasets: TYPES.map((type) => ({ label: t(PLURAL[type]), data: data.daily.map((x) => x[type]), borderColor: color(type === 'income' ? '--income' : type === 'expense' ? '--expense' : '--accent'), tension: 0.2 })) }, options: { responsive: true } }));
+}
+function errorBox(error) { return '<div class="empty-inline error">' + esc(t(error.message || 'server_error')) + '</div>'; }
 
+async function boot() {
+  try {
+    const initial = await Promise.all([api('getSettings'), api('getCategories')]);
+    state.settings = initial[0]; state.categories = initial[1]; applyTheme(); render();
+  } catch (error) { screen(t('app'), errorBox(error)); }
+}
 function readHash() {
   return new Promise((resolve) => {
     if (window.google && google.script && google.script.url) google.script.url.getLocation((loc) => resolve(loc.hash || ''));
     else resolve(location.hash.slice(1));
   });
 }
-
 function extractInitData(hash) {
   const encoded = new URLSearchParams(hash).get('tgWebAppData') || '';
   if (/(^|&)hash=/.test(encoded)) return encoded;
-  const decoded = /(?:^|&)tgWebAppData=([\s\S]*?)(?=&tgWebApp|$)/.exec(hash);
-  return decoded ? decoded[1] : '';
+  const match = /(?:^|&)tgWebAppData=([\s\S]*?)(?=&tgWebApp|$)/.exec(hash);
+  return match ? match[1] : '';
 }
-
-function diagnostics(hash) {
-  const names = (text) => text.split('&').map((p) => (/^([A-Za-z_]{1,30})=/.exec(p) || [])[1]).filter(Boolean).join(',') || '-';
-  return 'v2 · hash ' + hash.length + ': ' + names(hash) + ' · initData ' + state.initData.length + ': ' + names(state.initData);
-}
-
-function loadScript(src) {
-  return new Promise((resolve) => {
-    const el = document.createElement('script');
-    el.src = src;
-    el.onload = el.onerror = resolve;
-    document.head.appendChild(el);
-    setTimeout(resolve, 5000);
-  });
-}
-
 function connectTelegram() {
   tg = window.Telegram && window.Telegram.WebApp;
   if (!tg) return;
-  try {
-    tg.setHeaderColor('#141617');
-    tg.setBackgroundColor('#141617');
-  } catch (e) {}
-  tg.onEvent('themeChanged', () => {
-    if (nativeUi) return;
-    nativeUi = true;
-    tg.BackButton.onClick(back);
-    tg.MainButton.onClick(runMain);
-    drawChrome();
-  });
-  tg.ready();
-  tg.expand();
-  if (window.Telegram.WebView) window.Telegram.WebView.postEvent('web_app_request_theme');
+  tg.onEvent('themeChanged', () => {});
+  tg.ready(); tg.expand();
+  nativeUi = !!(tg.BackButton && tg.BackButton.onClick);
+  if (nativeUi) tg.BackButton.onClick(back);
 }
-
-async function start() {
-  const hash = (await readHash()).replace(/^#/, '');
-  state.initData = extractInitData(hash);
-  try { if (hash) location.hash = hash; } catch (e) { console.warn(e); }
-  await loadScript('https://telegram.org/js/telegram-web-app.js');
-  if (!state.initData && window.Telegram) state.initData = window.Telegram.WebApp.initData;
-  state.diag = diagnostics(hash);
-  connectTelegram();
-  boot();
-}
-
-function boot() {
-  load($('app'), () => api('getInit', { period: range({ period: 'month' }) }), (data) => {
-    state.settings = data.settings;
-    state.categories = data.categories;
-    state.homeStats = data.stats;
-    render();
-  }, true);
+function loadScript(src) {
+  return new Promise((resolve) => { const script = document.createElement('script'); script.src = src; script.onload = script.onerror = resolve; document.head.appendChild(script); setTimeout(resolve, 5000); });
 }
 
 $('backBtn').onclick = () => { haptic(); back(); };
-$('settingsBtn').onclick = () => { haptic(); go('settings'); };
-$('mainBtn').onclick = runMain;
-start();
+$('bottomNav').querySelectorAll('[data-tab]').forEach((el) => el.onclick = () => { haptic(); setTab(el.dataset.tab); });
+(async function start() {
+  const hash = (await readHash()).replace(/^#/, '');
+  state.initData = extractInitData(hash);
+  try { if (hash) location.hash = hash; } catch (error) {}
+  await loadScript('https://telegram.org/js/telegram-web-app.js');
+  if (!state.initData && window.Telegram) state.initData = window.Telegram.WebApp.initData;
+  connectTelegram(); boot();
+})();
 })();
 </script>
 </body>
