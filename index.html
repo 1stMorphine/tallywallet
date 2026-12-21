@@ -365,6 +365,7 @@ const state = {
   history: { type: '', period: 'all', from: '', to: '', categories: [] }, analytics: { period: 'month', from: '', to: '' }
 };
 let tg = null, seq = 0, nativeUi = false, toastTimer, chartLibraryPromise;
+let categoriesReady = false, categoriesPromise = null;
 const scheduleCache = new Map();
 const SCHEDULE_TTL = 15000;
 const t = (key) => (TXT[state.settings.lang] || TXT.ru)[key] || key;
@@ -390,6 +391,20 @@ async function requestApi(action, payload) {
     if (error.message && error.message !== 'Failed to fetch') throw error;
     throw new Error('network');
   }
+}
+function rememberSchedule(payload, data) {
+  const key = JSON.stringify(payload || {});
+  if (!scheduleCache.has(key) && scheduleCache.size >= 12) scheduleCache.delete(scheduleCache.keys().next().value);
+  scheduleCache.set(key, { pending: false, time: Date.now(), promise: Promise.resolve(data) });
+}
+function ensureCategories() {
+  if (categoriesReady) return Promise.resolve(state.categories);
+  if (!categoriesPromise) {
+    categoriesPromise = api('getCategories').then((data) => {
+      state.categories = data; categoriesReady = true; return data;
+    }).finally(() => { categoriesPromise = null; });
+  }
+  return categoriesPromise;
 }
 function api(action, payload) {
   if (action === 'getSchedule') {
@@ -495,7 +510,17 @@ function render() {
   renderNav();
   const view = state.stack[state.stack.length - 1];
   const routes = { home: homeScreen, calendar: calendarScreen, wallet: walletScreen, profile: profileScreen, history: historyScreen, analytics: analyticsScreen, pick: pickScreen, operationForm: operationFormScreen, eventChooser: eventChooserScreen, eventForm: eventFormScreen };
-  (routes[view.name] || homeScreen)(view);
+  if (['pick', 'profile', 'history'].includes(view.name) && !categoriesReady) {
+    const renderId = seq;
+    screen(t(view.name === 'pick' ? view.type : view.name), loadingMarkup('inline'));
+    ensureCategories().then(() => { if (seq === renderId) render(); }).catch((error) => {
+      if (seq !== renderId) return;
+      $('app').innerHTML = errorBox(error) + '<button class="wide" id="retryCategories">' + esc(t('save') === 'Save' ? 'Retry' : 'Повторить') + '</button>';
+      $('retryCategories').onclick = render;
+    });
+  } else {
+    (routes[view.name] || homeScreen)(view);
+  }
   $('backBtn').hidden = state.stack.length === 1;
   if (nativeUi) { if (state.stack.length > 1) tg.BackButton.show(); else tg.BackButton.hide(); }
 }
@@ -713,6 +738,7 @@ function updateShiftEstimate() {
 }
 
 function walletScreen() {
+  ensureCategories().catch(() => {});
   const renderId = seq;
   screen(t('wallet'), '<h2>' + t('thisMonth') + '</h2><div id="walletSummary">' + loadingMarkup('inline') + '</div><h2>' + t('operationType') + '</h2><div class="wallet-actions">' +
     TYPES.map((type) => '<button class="wallet-action ' + type + '" data-operation="' + type + '">' + t(type) + '</button>').join('') + '</div>' +
@@ -879,9 +905,18 @@ function errorBox(error) { return '<div class="empty-inline error">' + esc(t(err
 async function boot() {
   try {
     const today = toIso(new Date()), dates = dateRange(today, 3, 3);
-    api('getSchedule', { from: toIso(dates[0]), to: toIso(dates[6]), month: today.slice(0, 7) }).catch(() => {});
-    const initial = await Promise.all([api('getSettings'), api('getCategories')]);
-    state.settings = initial[0]; state.categories = initial[1]; applyTheme(); render();
+    const range = { from: toIso(dates[0]), to: toIso(dates[6]), month: today.slice(0, 7) };
+    let initial;
+    try {
+      initial = await api('getHomeBootstrap', range);
+    } catch (error) {
+      if (error.message !== 'unknown_action') throw error;
+      const previous = await Promise.all([api('getSettings'), api('getSchedule', range)]);
+      initial = { settings: previous[0], schedule: previous[1] };
+    }
+    state.settings = initial.settings;
+    rememberSchedule(range, initial.schedule);
+    applyTheme(); render();
   } catch (error) { screen(t('app'), errorBox(error)); }
 }
 function readHash() {
