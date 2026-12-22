@@ -2,9 +2,19 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#141617">
   <title>TALLY</title>
+  <!-- tally-theme-start -->
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('tally_theme_v1'); } catch (error) {}
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      else document.documentElement.setAttribute('data-theme-pending', '');
+    })();
+  </script>
+  <!-- tally-theme-end -->
   <base target="_top">
   <style>
 :root {
@@ -204,144 +214,189 @@ html[data-theme="light"] .tally-loader-mark img { filter:drop-shadow(0 1px 2px r
   .reminder-box { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:6px; }
 }
 
-/* Liquid Glass: reserve the strongest translucency for navigation and controls. */
-:root { --glass-fill:rgba(25,44,49,.70); --header-fill:rgba(13,21,25,.92); --glass-edge:rgba(180,244,246,.28); --glass-highlight:rgba(255,255,255,.25); }
-:root[data-theme="light"] { --glass-fill:rgba(255,255,255,.82); --header-fill:rgba(243,247,247,.94); --glass-edge:rgba(45,100,105,.24); --glass-highlight:rgba(255,255,255,.92); }
-body::before { position:fixed; z-index:-1; inset:0; pointer-events:none; content:""; background:radial-gradient(ellipse at 92% 9%,rgba(35,207,216,.25),transparent 34%),radial-gradient(ellipse at 0% 40%,rgba(41,128,203,.17),transparent 38%),radial-gradient(ellipse at 62% 100%,rgba(18,148,140,.16),transparent 40%); }
-header#header { border-color:transparent; background:var(--header-fill); -webkit-backdrop-filter:blur(24px) saturate(1.55); backdrop-filter:blur(24px) saturate(1.55); }
-
-.back { border:1px solid var(--glass-edge); border-radius:50%; background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.025)); box-shadow:inset 0 1px 0 var(--glass-highlight),0 5px 16px rgba(0,0,0,.16); -webkit-backdrop-filter:blur(18px) saturate(1.5); backdrop-filter:blur(18px) saturate(1.5); }
-.bottom-nav { right:12px; bottom:calc(8px + env(safe-area-inset-bottom)); left:12px; isolation:isolate; overflow:hidden; padding:7px 7px; border:1px solid var(--glass-edge); border-radius:25px; background:var(--glass-fill); box-shadow:0 14px 38px rgba(0,0,0,.28),inset 0 1px 0 var(--glass-highlight); -webkit-backdrop-filter:blur(28px) saturate(1.7); backdrop-filter:blur(28px) saturate(1.7); }
-.bottom-nav::before { position:absolute; z-index:-1; inset:0; pointer-events:none; border-radius:inherit; content:""; background:linear-gradient(155deg,rgba(255,255,255,.095),transparent 38%,rgba(133,206,209,.035)); }
-.bottom-nav button { position:relative; min-height:58px; border:1px solid transparent; border-radius:18px; transition:background .2s ease,border-color .2s ease,box-shadow .2s ease; }
-.bottom-nav button.active { border-color:color-mix(in srgb,var(--accent-text) 24%,transparent); background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 23%,transparent),color-mix(in srgb,var(--accent) 9%,transparent)); color:var(--accent-text); box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 14px rgba(0,0,0,.12); }
-.bottom-nav button.active .nav-icon { filter:drop-shadow(0 0 7px color-mix(in srgb,var(--accent) 52%,transparent)); }
-.month-nav button,.small-add,.quick-action,.choice-card,.wallet-action,.agenda-content { -webkit-backdrop-filter:blur(16px) saturate(1.35); backdrop-filter:blur(16px) saturate(1.35); }
-.month-nav button { border:1px solid var(--glass-edge); background:linear-gradient(145deg,color-mix(in srgb,var(--surface-raised) 80%,transparent),color-mix(in srgb,var(--surface) 68%,transparent)); box-shadow:inset 0 1px 0 var(--glass-highlight),0 4px 12px rgba(0,0,0,.12); }
-.week-day.selected { border-color:color-mix(in srgb,var(--accent) 55%,white); background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 30%,transparent),color-mix(in srgb,var(--accent) 13%,var(--surface))); color:var(--accent-text); box-shadow:inset 0 1px 0 rgba(255,255,255,.24),0 4px 18px color-mix(in srgb,var(--accent) 18%,transparent); -webkit-backdrop-filter:blur(18px) saturate(1.5); backdrop-filter:blur(18px) saturate(1.5); }
-.week-day.selected small { color:var(--accent-text); }
-.week-day.selected i { background-color:var(--accent-text); }
-.day-cell.selected:not(.today) { border-color:color-mix(in srgb,var(--accent-text) 42%,var(--accent)); background:color-mix(in srgb,var(--accent) 12%,var(--surface-raised)); box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 14px color-mix(in srgb,var(--accent) 15%,transparent); }
-.quick-action { border-color:color-mix(in srgb,var(--glass-edge) 72%,var(--line)); background:linear-gradient(145deg,color-mix(in srgb,var(--surface-raised) 82%,transparent),color-mix(in srgb,var(--surface) 78%,transparent)); box-shadow:inset 0 1px 0 var(--glass-highlight); }
-.quick-action .action-icon { background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 27%,transparent),color-mix(in srgb,var(--accent) 10%,var(--surface-raised))); color:var(--accent-text); }
-.choice-card { border-color:var(--glass-edge); background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025)); box-shadow:inset 0 1px 0 var(--glass-highlight),0 7px 20px rgba(0,0,0,.13); }
-.choice-card:hover { border-color:color-mix(in srgb,var(--accent-text) 54%,var(--line)); }
-.small-add,.primary { border:1px solid color-mix(in srgb,var(--accent) 60%,white); background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 93%,white),color-mix(in srgb,var(--accent) 78%,#48A9B0)); box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 5px 18px color-mix(in srgb,var(--accent) 19%,transparent); }
-.greeting { text-shadow:0 0 24px rgba(77,222,226,.25); }
-#modal .dialog { -webkit-backdrop-filter:blur(22px) saturate(1.4); backdrop-filter:blur(22px) saturate(1.4); }
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
-  header#header { background:var(--header-fill); }
-  .bottom-nav { background:var(--surface); }
-  .week-day.selected { background:var(--surface-raised); border-color:var(--accent); }
+/* Shared glass surfaces and controls. */
+:root {
+  --glass-surface:linear-gradient(145deg,rgba(47,75,82,.72),rgba(24,40,45,.85));
+  --control-surface:linear-gradient(145deg,rgba(54,81,87,.68),rgba(30,48,53,.82));
+  --selected-surface:linear-gradient(145deg,rgba(133,206,209,.34),rgba(70,142,150,.18));
+  --glass-edge:rgba(174,230,233,.25); --glass-shine:rgba(235,255,255,.22);
+  --selected-edge:rgba(133,206,209,.74);
+  --glass-shadow:inset 0 1px 0 var(--glass-shine),0 7px 20px rgba(0,0,0,.18);
+  --glass-blur:blur(16px) saturate(1.35);
 }
-@media (prefers-reduced-transparency: reduce) {
-  header#header { background:var(--header-fill); }
-  .bottom-nav { background:var(--surface); }
-  .back,.month-nav button,.week-day.selected,.quick-action,.choice-card { -webkit-backdrop-filter:none; backdrop-filter:none; }
+:root[data-theme="light"] {
+  --glass-surface:linear-gradient(145deg,rgba(255,255,255,.88),rgba(230,242,242,.84));
+  --control-surface:linear-gradient(145deg,rgba(255,255,255,.92),rgba(234,244,244,.88));
+  --selected-surface:linear-gradient(145deg,rgba(133,206,209,.42),rgba(133,206,209,.20));
+  --glass-edge:rgba(61,115,119,.27); --glass-shine:rgba(255,255,255,.95);
+  --selected-edge:rgba(40,111,116,.52);
+  --glass-shadow:inset 0 1px 0 var(--glass-shine),0 6px 18px rgba(35,74,77,.09);
 }
-
-
-/* Keep the header on the page background; no opaque strip behind the logo. */
-header#header { position:relative; top:auto; z-index:1; min-height:48px; padding:6px 18px; border:0; background:transparent; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; }
-header#header h1 { color:var(--heading); }
-@media (prefers-reduced-transparency: reduce) { header#header { background:transparent; } }
-
-
-/* Light theme finish: the same components, surfaces and Aqua Splash identity with daylight contrast. */
+body::before {
+  position:fixed; z-index:-1; inset:0; pointer-events:none; content:"";
+  background:radial-gradient(ellipse at 92% 9%,rgba(35,207,216,.20),transparent 34%),radial-gradient(ellipse at 0% 40%,rgba(41,128,203,.12),transparent 38%),radial-gradient(ellipse at 62% 100%,rgba(18,148,140,.12),transparent 40%);
+}
 :root[data-theme="light"] body::before {
   background:radial-gradient(ellipse at 92% 8%,rgba(70,190,195,.14),transparent 36%),radial-gradient(ellipse at 0% 42%,rgba(83,151,190,.08),transparent 40%),radial-gradient(ellipse at 62% 100%,rgba(71,174,163,.08),transparent 42%);
 }
-:root[data-theme="light"] .panel,
-:root[data-theme="light"] .form-panel,
-:root[data-theme="light"] .summary {
-  border-color:color-mix(in srgb,var(--accent-text) 16%,var(--line));
-  background:linear-gradient(145deg,#FFFFFF 0%,color-mix(in srgb,var(--surface-soft) 72%,#FFFFFF) 100%);
-  box-shadow:var(--shadow);
+header#header { position:relative; z-index:1; min-height:48px; padding:6px 18px; border:0; background:transparent; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; }
+.panel,.form-panel,.summary,.dialog,.calendar-grid,.month-nav,.bottom-nav {
+  border:1px solid var(--glass-edge); border-radius:var(--radius);
+  background:var(--glass-surface); box-shadow:var(--glass-shadow);
+  -webkit-backdrop-filter:var(--glass-blur); backdrop-filter:var(--glass-blur);
 }
-:root[data-theme="light"] .bottom-nav { box-shadow:0 12px 30px rgba(32,65,68,.12),inset 0 1px 0 rgba(255,255,255,.98); }
-:root[data-theme="light"] .bottom-nav::before { background:linear-gradient(155deg,rgba(255,255,255,.64),transparent 44%,rgba(69,157,163,.035)); }
-:root[data-theme="light"] .bottom-nav button.active { background:linear-gradient(145deg,rgba(133,206,209,.30),rgba(133,206,209,.13)); box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 3px 10px rgba(36,111,116,.08); }
-:root[data-theme="light"] .back { background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(235,244,244,.86)); box-shadow:inset 0 1px 0 #FFFFFF,0 4px 13px rgba(29,69,72,.08); }
-:root[data-theme="light"] .month-nav button { box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 3px 10px rgba(29,69,72,.06); }
-:root[data-theme="light"] .quick-action { border-color:color-mix(in srgb,var(--accent-text) 17%,var(--line)); background:linear-gradient(145deg,#FFFFFF,#F3F8F8); box-shadow:inset 0 1px 0 #FFFFFF,0 4px 12px rgba(29,69,72,.045); }
-:root[data-theme="light"] .action-icon { box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 3px 9px rgba(29,69,72,.08); }
-:root[data-theme="light"] .choice-card { background:linear-gradient(145deg,#FFFFFF,#F3F8F8); box-shadow:inset 0 1px 0 #FFFFFF,0 5px 14px rgba(29,69,72,.07); }
-:root[data-theme="light"] .week-day.selected { border-color:color-mix(in srgb,var(--accent-text) 30%,var(--accent)); background:linear-gradient(145deg,rgba(133,206,209,.34),rgba(133,206,209,.18)); box-shadow:inset 0 1px 0 #FFFFFF,0 4px 14px rgba(40,116,121,.10); }
-:root[data-theme="light"] .day-cell.selected { background:color-mix(in srgb,var(--accent) 9%,var(--surface)); }
-:root[data-theme="light"] .day-cell.selected:not(.today) { border-color:var(--accent-text); background:color-mix(in srgb,var(--accent) 16%,var(--surface)); box-shadow:inset 0 1px 0 #FFFFFF,0 0 12px rgba(40,111,116,.09); }
-:root[data-theme="light"] .small-add,
-:root[data-theme="light"] .primary { border-color:color-mix(in srgb,var(--accent-text) 18%,var(--accent)); background:linear-gradient(145deg,#9DDADD,#85CED1); box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 4px 12px rgba(40,116,121,.14); }
-:root[data-theme="light"] .shift-estimate { border-color:rgba(40,111,116,.20); }
-:root[data-theme="light"] .event-chip.shift { background:#85CED1; color:#0B191B; }
-:root[data-theme="light"] .filter-chips button.active { background:rgba(133,206,209,.24); }
-:root[data-theme="light"] .greeting { text-shadow:0 2px 16px rgba(50,136,141,.12); }
-:root[data-theme="light"] #modal .dialog { box-shadow:var(--dialog-shadow); }
-:root[data-theme="light"] :focus-visible { outline-color:var(--accent-text); }
-
-#homeStatus:not(:empty) { display: flex; align-items: center; gap: 10px; color: var(--muted, #85ced1); font-size: 13px; margin: 0 0 10px; }
-#homeStatus button { padding: 5px 10px; font-size: 13px; }
-
-/* Месячная сетка календаря */
-.calendar-navigation { grid-template-columns:minmax(0,1fr) 40px 40px; margin-bottom:12px; }
-.calendar-navigation > b { grid-column:1; grid-row:1; text-align:left; font-size:23px; }
-.calendar-navigation #prevMonth { grid-column:2; grid-row:1; }
-.calendar-navigation #nextMonth { grid-column:3; grid-row:1; }
-.calendar-iphone { padding:0; border:0; border-radius:0; background:transparent; }
-.calendar-iphone .weekday-labels,.calendar-iphone .month-cells { gap:0; }
-.calendar-iphone .weekday-labels { margin:0; border-bottom:1px solid var(--line); }
-.calendar-iphone .weekday-labels span { padding:6px 0; font-size:11px; }
-.calendar-iphone .month-cells:not(.is-loading) { grid-auto-rows:auto; }
-.calendar-iphone .day-cell { height:auto; min-height:86px; padding:4px 2px 6px; gap:3px; align-items:center; border:0; border-radius:0; background:transparent!important; box-shadow:none!important; }
-.calendar-iphone .day-cell:nth-child(n+8) { border-top:1px solid var(--line); }
-.calendar-iphone .day-cell > b { display:grid; place-items:center; align-self:center; width:34px; max-width:100%; height:28px; padding:0; border-radius:7px; font-size:16px; line-height:1; color:var(--text); }
-.calendar-iphone .day-cell.outside > b { color:var(--muted); opacity:.65; }
-.calendar-iphone .day-cell.today:not(.selected) > b { color:var(--accent-text); box-shadow:inset 0 0 0 1.5px var(--accent-text); }
-.calendar-iphone .day-cell.selected > b { background:var(--accent); color:#0b191b; }
-:root[data-theme="light"] .calendar-iphone .day-cell.selected > b { color:#0b191b; background:#85ced1; }
+button,.native-picker,input,select,textarea {
+  border-color:var(--glass-edge); background:var(--control-surface);
+}
+button {
+  box-shadow:inset 0 1px 0 var(--glass-shine);
+  transition:transform .14s ease,background-color .14s ease,border-color .14s ease;
+  touch-action:manipulation;
+}
+button:active:not(:disabled) { transform:scale(.96); }
+button:focus-visible,summary:focus-visible { outline-color:var(--accent-text); }
+.back { width:42px; min-height:42px; margin-left:-4px; border:1px solid var(--glass-edge); border-radius:13px; background:var(--control-surface); color:var(--accent-text); }
+.panel,.form-panel,.summary,.dialog { padding:16px; }
+.week-strip { gap:5px; }
+.week-day,.calendar-iphone .day-cell {
+  border:1px solid var(--glass-edge); border-radius:12px;
+  background:var(--control-surface); box-shadow:inset 0 1px 0 var(--glass-shine);
+}
+.week-day.selected,.calendar-iphone .day-cell.selected {
+  border:1px solid var(--selected-edge); background:var(--selected-surface);
+  color:var(--accent-text); box-shadow:var(--glass-shadow);
+}
+.week-day.selected small,.week-day.selected i { color:var(--accent-text); }
+.week-day.selected i { background:var(--accent-text); }
+.calendar-iphone { padding:8px; }
+.calendar-iphone .weekday-labels { margin:0 0 5px; border:0; gap:4px; }
+.calendar-iphone .weekday-labels span { padding:5px 0; font-size:11px; }
+.calendar-iphone .month-cells { grid-auto-rows:auto; gap:4px; }
+.calendar-iphone .day-cell {
+  height:auto; min-height:76px; padding:4px 2px 6px; gap:3px; align-items:center;
+  text-align:center; border-radius:9px;
+}
+.calendar-iphone .day-cell > b {
+  display:grid; place-items:center; align-self:center; width:auto; max-width:100%; height:25px;
+  padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; color:var(--text); font-size:16px;
+}
+.calendar-iphone .day-cell.outside { opacity:.56; }
+.calendar-iphone .day-cell.today:not(.selected) { border-color:var(--selected-edge); }
+.calendar-iphone .day-cell.today:not(.selected) > b,.calendar-iphone .day-cell.selected > b { color:var(--accent-text); background:transparent; box-shadow:none; }
+.calendar-iphone .calendar-dots { display:flex; justify-content:center; gap:3px; min-height:7px; }
+.calendar-iphone .calendar-dots i { display:block; width:6px; height:6px; border-radius:50%; background:var(--accent-text); }
+.calendar-iphone .calendar-dots .task { background:#a697ff; }
+:root[data-theme="light"] .calendar-iphone .calendar-dots .task { background:#6652b5; }
+.calendar-iphone .calendar-dots-view .day-cell { min-height:46px; gap:1px; }
 .calendar-iphone .cell-events { width:100%; gap:2px; }
 .calendar-iphone .event-chip { height:12px; line-height:12px; font-size:8px; }
-.calendar-iphone .calendar-dots { display:flex; justify-content:center; gap:4px; min-height:7px; }
-.calendar-iphone .calendar-dots i { display:block; width:6px; height:6px; border-radius:50%; background:var(--accent); }
-.calendar-iphone .calendar-dots .task { background:#b4a7ff; }
-:root[data-theme="light"] .calendar-iphone .calendar-dots .task { background:#6652b5; }
-.calendar-iphone .calendar-dots .shift { background:var(--accent-text); }
-.calendar-iphone .calendar-dots-view .day-cell { min-height:49px; gap:2px; }
-#forecast:empty { display:none; }
-#forecast:not(:empty) { margin-top:10px; }
+.calendar-navigation {
+  grid-template-columns:44px minmax(0,1fr) 44px; gap:8px; padding:6px; margin:0 0 12px;
+}
+.calendar-navigation > b { grid-column:2; grid-row:1; text-align:center; font-size:clamp(17px,5vw,22px); }
+.calendar-navigation #prevMonth { grid-column:1; grid-row:1; }
+.calendar-navigation #nextMonth { grid-column:3; grid-row:1; }
+.month-nav button { width:44px; min-height:44px; border:1px solid var(--glass-edge); border-radius:12px; color:var(--accent-text); font-size:24px; line-height:1; }
+.selected-day-panel { margin-top:13px; }
+.quick-action,.agenda-content,.choice-card,.wallet-action,.category-grid button,.quick-links button {
+  border:1px solid var(--glass-edge); background:var(--control-surface);
+  box-shadow:inset 0 1px 0 var(--glass-shine);
+}
+.action-icon {
+  width:38px; height:38px; border:1px solid var(--selected-edge); border-radius:12px;
+  background:var(--selected-surface); box-shadow:inset 0 1px 0 var(--glass-shine); color:var(--accent-text);
+}
+.small-add { width:44px; min-height:44px; padding:2px; border:0; background:transparent; box-shadow:none; }
+.quick-action .action-icon,.small-add .action-icon { width:38px; height:38px; }
+.primary,.segmented button.active,.filter-chips button.active,.bottom-nav button.active {
+  border:1px solid var(--selected-edge); background:var(--selected-surface); color:var(--accent-text);
+  box-shadow:inset 0 1px 0 var(--glass-shine);
+}
+.primary { background:linear-gradient(145deg,#a5dcde,#85ced1); color:var(--accent-ink); border-color:var(--selected-edge); }
+.danger-button { background:var(--control-surface); border-color:color-mix(in srgb,var(--expense) 45%,var(--glass-edge)); }
+.shift-estimate { border:1px solid var(--glass-edge); background:var(--selected-surface); border-radius:14px; }
+.native-picker:focus-within,input:focus,select:focus,textarea:focus { border-color:var(--selected-edge); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent); }
+.bottom-nav { right:12px; bottom:calc(8px + env(safe-area-inset-bottom)); left:12px; padding:6px; border-radius:22px; }
+.bottom-nav button { min-height:56px; border:1px solid transparent; border-radius:15px; background:transparent; box-shadow:none; }
+.bottom-nav button.active .nav-icon { filter:none; }
+.summary { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px 8px; margin:0 0 17px; }
+.summary.has-net { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.summary small { font-size:clamp(10px,3vw,12px); }
+.summary b { font-size:clamp(12px,3.8vw,16px); }
 .profile-switch { display:flex; align-items:center; gap:10px; cursor:pointer; }
 .profile-switch input[type="checkbox"] { width:20px; height:20px; min-height:20px; padding:0; margin:0; accent-color:var(--accent-text); flex:none; }
-@media (max-width:360px) {
-  .calendar-iphone .day-cell { min-height:80px; padding-inline:1px; }
-  .calendar-iphone .event-chip { font-size:7px; padding-inline:2px; }
+.forecast-line {
+  min-height:52px; margin:0 0 12px; padding:9px 12px; border:1px solid var(--glass-edge);
+  border-radius:14px; background:var(--control-surface); box-shadow:inset 0 1px 0 var(--glass-shine);
 }
-
-/* Loading highlights stay inside the glass surfaces and never resize them. */
-.home-tile { position:relative; isolation:isolate; }
-.home-tile.is-loading::after {
+.forecast-line .chevron { color:var(--accent-text); }
+.category-row,.item {
+  min-height:48px; margin:5px 0; padding:9px 11px; border:1px solid var(--glass-edge);
+  border-radius:13px; background:var(--control-surface); box-shadow:inset 0 1px 0 var(--glass-shine);
+}
+.category-settings details { padding:8px 0; border-top:1px solid var(--glass-edge); }
+.category-settings summary { padding:8px 10px; border:1px solid var(--glass-edge); border-radius:12px; background:var(--control-surface); }
+.chart-panel { padding:14px; }
+#analyticsData .chart-panel canvas { margin:0; }
+#forecast:empty { display:none; }
+#forecast:not(:empty) { margin-top:10px; }
+#homeStatus:not(:empty) { display:flex; align-items:center; gap:10px; color:var(--muted); font-size:13px; margin:0 0 10px; }
+#homeStatus button { padding:5px 10px; font-size:13px; }
+@media (max-width:360px) {
+  .calendar-iphone { padding:5px; }
+  .calendar-iphone .month-cells,.calendar-iphone .weekday-labels { gap:2px; }
+  .calendar-iphone .day-cell { min-height:68px; padding-inline:1px; }
+  .calendar-iphone .calendar-dots-view .day-cell { min-height:42px; }
+  .calendar-iphone .event-chip { font-size:7px; }
+  .summary { padding:12px; gap:10px 5px; }
+}
+@media (prefers-reduced-transparency:reduce) {
+  .panel,.form-panel,.summary,.dialog,.calendar-grid,.month-nav,.bottom-nav { background:var(--surface); -webkit-backdrop-filter:none; backdrop-filter:none; }
+}
+#themeSplash { display:none; }
+html[data-theme-pending],html[data-theme-pending] body { background:#263538; }
+html[data-theme-pending] #themeSplash {
+  display:grid; position:fixed; z-index:1000; inset:0; place-items:center; background:#263538;
+}
+/* Pulse the whole surface while keeping the final layout in place. */
+.home-tile,.loading-tile { position:relative; isolation:isolate; overflow:hidden; }
+.home-tile.is-loading::after,.loading-tile.is-loading::after {
   content:""; position:absolute; inset:0; z-index:1; border-radius:inherit;
-  pointer-events:none; background:linear-gradient(135deg,rgba(133,206,209,.13),transparent 58%,rgba(133,206,209,.08));
-  box-shadow:inset 0 0 22px rgba(133,206,209,.12);
+  pointer-events:none; background:linear-gradient(135deg,rgba(133,206,209,.17),rgba(133,206,209,.035) 60%,rgba(133,206,209,.13));
+  box-shadow:inset 0 0 22px rgba(133,206,209,.14);
   animation:glass-pulse 1.8s ease-in-out infinite;
 }
-@keyframes glass-pulse { 0%,100% { opacity:.18; } 50% { opacity:1; } }
+@keyframes glass-pulse { 0%,100% { opacity:.15; } 50% { opacity:1; } }
+:root[data-theme="light"] .loading-tile.is-loading::after,:root[data-theme="light"] .home-tile.is-loading::after {
+  background:linear-gradient(135deg,rgba(66,153,160,.23),rgba(133,206,209,.07) 60%,rgba(66,153,160,.18));
+  box-shadow:inset 0 0 24px rgba(66,153,160,.17);
+}
+.summary.is-loading > div { visibility:hidden; }
+.selected-day-panel.is-loading #dayEvents { min-height:44px; }
+.loading-tile--form { min-height:220px; }
 .week-day i.is-empty { visibility:hidden; }
 .home-agenda-list { height:114px; overflow-y:auto; overscroll-behavior:contain; }
 .home-agenda-list .empty-inline { min-height:100%; display:grid; place-items:center; }
-.home-agenda-placeholder { display:grid; gap:7px; padding-top:7px; }
-.home-agenda-placeholder span,.glass-loading span {
-  display:block; height:50px; border:1px solid color-mix(in srgb,var(--accent) 13%,var(--line));
-  border-radius:14px; background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 10%,var(--surface-raised)),var(--surface-raised));
-}
-.glass-loading { display:grid; align-content:center; gap:8px; min-height:82px; animation:glass-pulse 1.8s ease-in-out infinite; }
-.glass-loading span { height:22px; }
-.glass-loading span:nth-child(2) { width:82%; }
-.glass-loading span:nth-child(3) { width:64%; }
-.glass-loading--calendar { min-height:230px; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; align-content:stretch; padding:8px 0; }
-.glass-loading--calendar span,.glass-loading--calendar span:nth-child(2),.glass-loading--calendar span:nth-child(3) { width:100%; height:auto; min-height:34px; border-radius:8px; }
-
 @media (prefers-reduced-motion:reduce) {
-  .home-tile.is-loading::after,.glass-loading { animation:none; }
-  .home-tile.is-loading::after { opacity:.35; }
+  .home-tile.is-loading::after,.loading-tile.is-loading::after { animation:none; opacity:.35; }
+}
+
+/* Every interactive control uses the same tap acknowledgement. */
+.tap-feedback { animation:control-tap .22s ease-out; }
+@keyframes control-tap { 0% { transform:scale(.96); } 50% { transform:scale(1.015); } 100% { transform:scale(1); } }
+form button[type="submit"] { position:relative; overflow:hidden; isolation:isolate; }
+form button[type="submit"].is-saving:disabled { opacity:1; cursor:wait; }
+form button[type="submit"].is-saving::after {
+  content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit;
+  background:linear-gradient(120deg,transparent 10%,rgba(255,255,255,.5) 50%,transparent 90%);
+  animation:save-glow 1.2s ease-in-out infinite; pointer-events:none;
+}
+@keyframes save-glow { 0%,100% { opacity:.12; } 50% { opacity:.85; } }
+#toast[data-kind="success"]::before { content:"✓"; margin-right:8px; color:var(--income); font-weight:800; }
+@media (prefers-reduced-motion:reduce) {
+  .tap-feedback,form button[type="submit"].is-saving::after { animation:none; }
+  form button[type="submit"].is-saving::after { opacity:.3; }
+  button { transition:none; }
 }
 </style>
   <script>
@@ -350,6 +405,10 @@ header#header h1 { color:var(--heading); }
   </script>
 </head>
 <body>
+  <!-- tally-splash-start -->
+  <div id="themeSplash" role="status" aria-label="Загрузка"><span class="tally-loader-mark"></span></div>
+  <script>document.querySelector("#themeSplash .tally-loader-mark").innerHTML = window.TALLY_LOADING_MARK;</script>
+  <!-- tally-splash-end -->
   <header id="header">
     <button id="backBtn" class="back" hidden>‹</button>
     <h1 id="title"></h1>
@@ -371,15 +430,15 @@ header#header h1 { color:var(--heading); }
 
 const TXT = {
   ru: {
-    app: 'TALLY', home: 'Главная', calendar: 'Календарь', wallet: 'Кошелёк', profile: 'Профиль',
+    previousMonth: 'Предыдущий месяц', nextMonth: 'Следующий месяц', app: 'TALLY', home: 'Главная', calendar: 'Календарь', wallet: 'Кошелёк', profile: 'Профиль',
     goodMorning: 'Доброе утро', goodDay: 'Добрый день', goodEvening: 'Добрый вечер', goodNight: 'Доброй ночи',
     cachedHome: 'Сохранённые данные · обновляем', offlineHome: 'Нет связи · показаны сохранённые данные', retry: 'Повторить', thisWeek: 'Эта неделя', today: 'На сегодня', quick: 'Быстрый доступ', addOperation: 'Добавить операцию в кошелёк', addEvent: 'Добавить событие в календарь',
     noEvents: 'На этот день пока ничего не запланировано', more: 'Показать ещё', add: 'Добавить', task: 'Задача', shift: 'Смена', chooseEvent: 'Что добавить?',
     all: 'Все', todayFilter: 'Сегодня', weekFilter: 'Неделя', monthFilter: 'Месяц', custom: 'Период', from: 'С', to: 'По', found: 'Операций', deletedMark: 'удалена',
-    calendarView: 'Вид календаря', viewLabels: 'С метками', viewDots: 'С точками', showForecast: 'Показывать финансовый прогноз', bad_calendar_view: 'Выберите вид календаря', bad_calendar_forecast: 'Проверьте настройку прогноза', monthForecast: 'Финансовый прогноз', forecastDetails: 'Прогноз по сменам', shifts: 'Смен', hours: 'Часов', bonuses: 'Бонусы',
+    calendarView: 'Вид календаря', viewLabels: 'С метками', viewDots: 'С точками', showForecast: 'Показывать финансовый прогноз', showNetFlow: 'Показывать свободный поток', bad_calendar_view: 'Выберите вид календаря', bad_calendar_forecast: 'Проверьте настройку прогноза', monthForecast: 'Финансовый прогноз', forecastDetails: 'Прогноз по сменам', shifts: 'Смен', hours: 'Часов', bonuses: 'Бонусы',
     operationType: 'Выберите тип операции', expense: 'Расход', income: 'Доход', saving: 'Накопление', thisMonth: 'Этот месяц',
     history: 'История', analytics: 'Аналитика', categories: 'Категории', all: 'Все', amount: 'Сумма', comment: 'Комментарий', optional: 'необязательно',
-    date: 'Дата', start: 'Начало', end: 'Конец', title: 'Название', description: 'Описание', save: 'Сохранить', saved: 'Сохранено',
+    date: 'Дата', start: 'Начало', end: 'Конец', title: 'Название', description: 'Описание', save: 'Сохранить', savingProgress: 'Сохраняем…', saved: 'Сохранено', request_conflict: 'Запись уже сохранена с другими данными. Откройте её заново.',
     reminder: 'Напоминание', repeat: 'Повтор', repeatNone: 'Не повторять', repeatDaily: 'Каждый день', repeatWeekly: 'Каждую неделю', repeatMonthly: 'Каждый месяц', repeatUntil: 'Повторять до',
     before5: 'За 5 минут', before15: 'За 15 минут', before30: 'За 30 минут', before60: 'За 60 минут',
     rate: 'Ставка за час', bonus: 'Бонус / премия', perShift: 'Можно изменить для каждой смены', shiftPay: 'Заработок за смену',
@@ -387,7 +446,7 @@ const TXT = {
     saveProfile: 'Сохранить профиль', done: 'Выполнено', remove: 'Удалить', edit: 'Изменить', cancel: 'Отмена',
     chooseCategory: 'Выберите категорию', noCategories: 'Категорий пока нет', addCategory: 'Добавить категорию', emoji: 'Эмодзи',
     addExpense: 'Расход', addIncome: 'Доход', addSaving: 'Накопление', byCategory: 'Расходы по категориям', dynamics: 'Динамика по дням',
-    net: 'Чистый поток', expenses: 'Расходы', incomes: 'Доходы', savings: 'Накопления', savingsAll: 'Накоплено за всё время', noData: 'Нет данных', loading: 'Загрузка',
+    net: 'Свободный поток', expenses: 'Расходы', incomes: 'Доходы', savings: 'Накопления', savingsAll: 'Накоплено за всё время', noData: 'Нет данных', loading: 'Загрузка',
     confirmDelete: 'Удалить категорию «{name}»?', auth_failed: 'Сессия устарела. Закройте приложение и откройте снова из бота.',
     access_denied: 'Доступ закрыт', bad_amount: 'Проверьте сумму', bad_date: 'Проверьте дату', bad_time: 'Проверьте время',
     bad_title: 'Введите название (до 80 символов)', bad_description: 'Описание слишком длинное', bad_rate: 'Укажите ставку больше нуля',
@@ -396,22 +455,22 @@ const TXT = {
     server_error: 'Ошибка сервера', network: 'Нет связи с сервером', delete: 'Удалить'
   },
   en: {
-    app: 'TALLY', home: 'Home', calendar: 'Calendar', wallet: 'Wallet', profile: 'Profile',
+    previousMonth: 'Previous month', nextMonth: 'Next month', app: 'TALLY', home: 'Home', calendar: 'Calendar', wallet: 'Wallet', profile: 'Profile',
     goodMorning: 'Good morning', goodDay: 'Good afternoon', goodEvening: 'Good evening', goodNight: 'Good night',
     cachedHome: 'Saved data · updating', offlineHome: 'Offline · showing saved data', retry: 'Retry', thisWeek: 'This week', today: 'Today', quick: 'Quick access', addOperation: 'Add operation to wallet', addEvent: 'Add event to calendar',
     noEvents: 'Nothing planned for this day', more: 'Show more', add: 'Add', task: 'Task', shift: 'Shift', chooseEvent: 'What would you like to add?',
     all: 'All', todayFilter: 'Today', weekFilter: 'Week', monthFilter: 'Month', custom: 'Custom period', from: 'From', to: 'To', found: 'Operations', deletedMark: 'deleted',
-    calendarView: 'Calendar view', viewLabels: 'Labels', viewDots: 'Dots', showForecast: 'Show financial forecast', bad_calendar_view: 'Choose a calendar view', bad_calendar_forecast: 'Check the forecast setting', monthForecast: 'Financial forecast', forecastDetails: 'Shift forecast', shifts: 'Shifts', hours: 'Hours', bonuses: 'Bonuses',
+    calendarView: 'Calendar view', viewLabels: 'Labels', viewDots: 'Dots', showForecast: 'Show financial forecast', showNetFlow: 'Show free flow', bad_calendar_view: 'Choose a calendar view', bad_calendar_forecast: 'Check the forecast setting', monthForecast: 'Financial forecast', forecastDetails: 'Shift forecast', shifts: 'Shifts', hours: 'Hours', bonuses: 'Bonuses',
     operationType: 'Choose operation type', expense: 'Expense', income: 'Income', saving: 'Saving', thisMonth: 'This month',
     history: 'History', analytics: 'Analytics', categories: 'Categories', all: 'All', amount: 'Amount', comment: 'Comment', optional: 'optional',
-    date: 'Date', start: 'Start', end: 'End', title: 'Title', description: 'Description', save: 'Save', saved: 'Saved',
+    date: 'Date', start: 'Start', end: 'End', title: 'Title', description: 'Description', save: 'Save', savingProgress: 'Saving…', saved: 'Saved', request_conflict: 'This entry was already saved with different data. Reopen it to edit.',
     reminder: 'Reminder', repeat: 'Repeat', repeatNone: 'Never', repeatDaily: 'Daily', repeatWeekly: 'Weekly', repeatMonthly: 'Monthly', repeatUntil: 'Repeat until',
     before5: '5 minutes before', before15: '15 minutes before', before30: '30 minutes before', before60: '60 minutes before',
     rate: 'Hourly rate', bonus: 'Bonus', perShift: 'Can be changed for each shift', shiftPay: 'Shift earnings', name: 'Greeting name', language: 'Language',
     theme: 'Theme', dark: 'Dark', light: 'Light', currency: 'Currency', saveProfile: 'Save profile', done: 'Done', remove: 'Delete', edit: 'Edit', cancel: 'Cancel',
     chooseCategory: 'Choose a category', noCategories: 'No categories yet', addCategory: 'Add category', emoji: 'Emoji',
     addExpense: 'Expense', addIncome: 'Income', addSaving: 'Saving', byCategory: 'Expenses by category', dynamics: 'Daily dynamics',
-    net: 'Net flow', expenses: 'Expenses', incomes: 'Income', savings: 'Savings', savingsAll: 'Savings, all time', noData: 'No data', loading: 'Loading',
+    net: 'Free flow', expenses: 'Expenses', incomes: 'Income', savings: 'Savings', savingsAll: 'Savings, all time', noData: 'No data', loading: 'Loading',
     confirmDelete: 'Delete category “{name}”?', auth_failed: 'Session expired. Close the app and reopen it from the bot.', access_denied: 'Access denied',
     bad_amount: 'Check the amount', bad_date: 'Check the date', bad_time: 'Check the time', bad_title: 'Enter a title (up to 80 characters)',
     bad_description: 'Description is too long', bad_rate: 'Enter an hourly rate above zero', bad_bonus: 'Check the bonus', bad_reminder: 'Choose a reminder interval',
@@ -425,7 +484,7 @@ const PLURAL = { expense: 'expenses', income: 'incomes', saving: 'savings' };
 const COLORS = ['#F87171', '#F59E0B', '#34D399', '#85CED1', '#60A5FA', '#A78BFA', '#F472B6'];
 const $ = (id) => document.getElementById(id);
 const state = {
-  initData: '', settings: { lang: 'ru', currency: '₽', display_name: '', hourly_rate: '', theme: 'dark', calendar_view: 'labels', show_calendar_forecast: false },
+  initData: '', settings: { lang: 'ru', currency: '₽', display_name: '', hourly_rate: '', theme: document.documentElement.dataset.theme || 'dark', calendar_view: 'labels', show_calendar_forecast: false, show_net_flow: false },
   categories: [], stack: [{ name: 'home' }], homeSelectedDate: '', calendarMonth: '', selectedDate: '', returnTab: 'calendar', charts: [],
   history: { type: '', period: 'all', from: '', to: '', categories: [] }, analytics: { period: 'month', from: '', to: '' }
 };
@@ -448,10 +507,11 @@ const fmtMonth = (iso) => new Intl.DateTimeFormat(state.settings.lang === 'ru' ?
 const fmtDayShort = (d) => new Intl.DateTimeFormat(state.settings.lang === 'ru' ? 'ru-RU' : 'en-US', { weekday: 'short' }).format(d).replace('.', '');
 const money = (n) => new Intl.NumberFormat(state.settings.lang === 'ru' ? 'ru-RU' : 'en-US', { minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2, maximumFractionDigits: 2 }).format(Number(n) || 0) + ' ' + esc(state.settings.currency || '₽');
 const catLabel = (c) => (c.emoji ? c.emoji + ' ' : '') + c.name;
-function loadingMarkup(size) {
-  const calendar = size === 'calendar';
-  return '<div class="glass-loading glass-loading--' + (size || 'inline') + '" role="status" aria-label="' + esc(t('loading')) + '">' +
-    (calendar ? '<span></span>'.repeat(42) : '<span></span><span></span><span></span>') + '</div>';
+function plusIcon() {
+  return '<span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>';
+}
+function loadingMarkup() {
+  return '<section class="panel loading-tile is-loading loading-tile--form" role="status" aria-label="' + esc(t('loading')) + '" aria-busy="true"></section>';
 }
 
 async function requestApi(action, payload) {
@@ -504,14 +564,44 @@ function api(action, payload) {
   });
 }
 
-function toast(message) {
-  const el = $('toast'); el.textContent = message; el.hidden = false;
+// One ID per form survives a retry if the response was lost after a write.
+function newRequestId() {
+  if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID();
+  const bytes = new Uint8Array(16);
+  if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+  else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  bytes[6] = (bytes[6] & 15) | 64; bytes[8] = (bytes[8] & 63) | 128;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  return hex.slice(0, 8) + '-' + hex.slice(8, 12) + '-' + hex.slice(12, 16) + '-' + hex.slice(16, 20) + '-' + hex.slice(20);
+}
+function bindSafeSubmit(form, handler) {
+  let pending = false;
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    if (pending) return;
+    pending = true;
+    const buttons = Array.from(form.querySelectorAll('button[type="submit"],input[type="submit"]'));
+    const previous = buttons.map((button) => ({ disabled: button.disabled, text: button.textContent }));
+    form.setAttribute('aria-busy', 'true');
+    buttons.forEach((button) => { button.disabled = true; button.classList.add('is-saving'); if (button.tagName === 'BUTTON') button.textContent = t('savingProgress'); });
+    try { await handler(event); }
+    finally {
+      pending = false; form.removeAttribute('aria-busy');
+      buttons.forEach((button, i) => { button.disabled = previous[i].disabled; button.classList.remove('is-saving'); if (button.tagName === 'BUTTON') button.textContent = previous[i].text; });
+    }
+  };
+}
+
+function toast(message, kind) {
+  const el = $('toast'); el.textContent = message; el.dataset.kind = kind || ''; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); el.hidden = false;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 2600);
 }
 function showError(error) { toast(t(error.message || 'server_error')); }
 function haptic(kind) {
-  if (!tg || !tg.HapticFeedback || !tg.isVersionAtLeast('6.1')) return;
-  if (kind) tg.HapticFeedback.notificationOccurred(kind); else tg.HapticFeedback.impactOccurred('light');
+  try {
+    if (!tg || !tg.HapticFeedback || !tg.isVersionAtLeast('6.1')) return;
+    if (kind) tg.HapticFeedback.notificationOccurred(kind); else tg.HapticFeedback.impactOccurred('light');
+  } catch (error) { /* Haptics are optional on some clients. */ }
 }
 let pickerId = 0;
 function enhanceDateTimeFields(root) {
@@ -566,13 +656,34 @@ function back() {
 }
 function setTab(name) { state.stack = [{ name: name }]; render(); }
 function bind(selector, handler, root) {
-  (root || $('app')).querySelectorAll(selector).forEach((el) => { el.onclick = (event) => { if (event.target.closest('input,select,textarea')) return; haptic(); handler(el, event); }; });
+  (root || $('app')).querySelectorAll(selector).forEach((el) => { el.onclick = (event) => { if (event.target.closest('input,select,textarea')) return; handler(el, event); }; });
 }
-function applyTheme() {
+function applyTheme(confirmed, persist = true) {
+  const root = document.documentElement;
+  if (root.hasAttribute('data-theme-pending') && !confirmed) return;
   const theme = state.settings.theme === 'light' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', theme);
-  document.documentElement.style.colorScheme = theme;
+  root.dataset.theme = theme; root.style.colorScheme = theme;
+  root.removeAttribute('data-theme-pending');
+  if (confirmed && persist) {
+    try { localStorage.setItem('tally_theme_v1', theme); } catch (error) {}
+  }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = theme === 'light' ? '#F3F7F7' : '#0D1519';
 }
+function installControlFeedback() {
+  document.addEventListener('click', (event) => {
+    const control = event.target instanceof Element ? event.target.closest('button, summary, input[type=checkbox]') : null;
+    if (!control || control.disabled || control.getAttribute('aria-disabled') === 'true') return;
+    haptic();
+    control.classList.remove('tap-feedback');
+    void control.offsetWidth;
+    control.classList.add('tap-feedback');
+  }, true);
+  document.addEventListener('animationend', (event) => {
+    if (event.animationName === 'control-tap') event.target.classList.remove('tap-feedback');
+  });
+}
+
 function renderNav() {
   const nav = $('bottomNav');
   const root = state.stack.length === 1;
@@ -658,7 +769,7 @@ function saveHomeSnapshot(range, initial, generation) {
   const settings = initial.settings;
   const snapshot = {
     owner: owner, range: JSON.stringify(range), time: Date.now(),
-    settings: { lang: settings.lang, currency: settings.currency, display_name: settings.display_name, hourly_rate: settings.hourly_rate, theme: settings.theme, calendar_view: settings.calendar_view, show_calendar_forecast: settings.show_calendar_forecast === true },
+    settings: { lang: settings.lang, currency: settings.currency, display_name: settings.display_name, hourly_rate: settings.hourly_rate, theme: settings.theme, calendar_view: settings.calendar_view, show_calendar_forecast: settings.show_calendar_forecast === true, show_net_flow: settings.show_net_flow === true },
     events: initial.schedule.events.map((e) => ({
       type: e.type, title: e.title, date: e.date, start_time: e.start_time, end_time: e.end_time,
       earnings: e.type === 'shift' ? e.earnings : undefined
@@ -679,7 +790,7 @@ async function readHomeSnapshot(range, generation) {
     state.settings = Object.assign({}, state.settings, snapshot.settings);
     homeData = { events: snapshot.events }; homeRangeKey = snapshot.range;
     homeDataTime = snapshot.time;
-    applyTheme();
+    applyTheme(true);
     if (state.stack.length === 1 && state.stack[0].name === 'home') render();
   } catch (error) { /* Ignore an invalid local snapshot. */ }
 }
@@ -687,8 +798,8 @@ async function readHomeSnapshot(range, generation) {
 async function homeScreen() {
   const renderId = seq;
   screen(t('app'), '<div class="greeting">' + greeting() + '</div><div id="homeStatus"></div><section id="homeWeek"></section><section id="homeToday"></section>' +
-    '<section class="panel"><h2>' + t('quick') + '</h2><button class="quick-action" id="quickOperation"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span>' + t('addOperation') + '</span></button>' +
-    '<button class="quick-action" id="quickEvent"><span class="action-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span>' + t('addEvent') + '</span></button></section>');
+    '<section class="panel"><h2>' + t('quick') + '</h2><button class="quick-action" id="quickOperation">' + plusIcon() + '<span>' + t('addOperation') + '</span></button>' +
+    '<button class="quick-action" id="quickEvent">' + plusIcon() + '<span>' + t('addEvent') + '</span></button></section>');
   const today = toIso(new Date()), range = homeRange(), rangeKey = JSON.stringify(range);
   const dates = dateRange(today, 3, 3);
   if (!state.homeSelectedDate || state.homeSelectedDate < range.from || state.homeSelectedDate > range.to) state.homeSelectedDate = today;
@@ -734,7 +845,7 @@ async function homeScreen() {
 function renderHomeAgenda(events, selectedDate, today, busy) {
   const heading = selectedDate === today ? t('today') : dayHeading(selectedDate);
   const dayEvents = events ? events.filter((event) => event.date === selectedDate) : [];
-  const content = events ? homeEventList(dayEvents) : (busy ? '<div class="home-agenda-placeholder" aria-hidden="true"><span></span><span></span></div>' : '<div class="empty-inline">—</div>');
+  const content = events ? homeEventList(dayEvents) : (busy ? '' : '<div class="empty-inline">—</div>');
   $('homeToday').innerHTML = '<section class="panel home-tile ' + (busy ? 'is-loading' : '') + '" aria-busy="' + !!busy + '"><div class="section-heading"><h2>' + esc(heading) + '</h2></div><div class="home-agenda-list">' + content + '</div></section>';
   bind('[data-home-event]', (el) => openEvent(el.dataset.type, dayEvents.find((event) => event.id === el.dataset.id && event.date === el.dataset.date), 'home'), $('homeToday'));
 }
@@ -760,9 +871,10 @@ async function calendarScreen() {
   const firstOffset = (first.getDay() + 6) % 7;
   const gridStart = addDays(first, -firstOffset);
   const gridEnd = addDays(gridStart, 41);
-  screen(t('calendar'), '<div class="month-nav calendar-navigation"><button id="prevMonth" aria-label="‹">‹</button><b>' + esc(fmtMonth(month)) + '</b><button id="nextMonth" aria-label="›">›</button></div>' +
-    '<div class="calendar-grid calendar-iphone"><div class="weekday-labels">' + weekdayLabels() + '</div><div id="monthCells" class="month-cells is-loading">' + loadingMarkup('calendar') + '</div></div><div id="forecast"></div>' +
-    '<section class="panel selected-day-panel"><div class="section-heading"><h2>' + esc(dayHeading(state.selectedDate)) + '</h2><button class="small-add" id="addSelectedEvent">＋</button></div><div id="dayEvents"></div></section>');
+  const dotsOnly = state.settings.calendar_view === 'dots';
+  screen(t('calendar'), '<div class="month-nav calendar-navigation"><button id="prevMonth" aria-label="' + esc(t('previousMonth')) + '">‹</button><b>' + esc(fmtMonth(month)) + '</b><button id="nextMonth" aria-label="' + esc(t('nextMonth')) + '">›</button></div>' +
+    '<div id="calendarGrid" class="calendar-grid calendar-iphone loading-tile is-loading" aria-busy="true" aria-label="' + esc(t('loading')) + '"><div class="weekday-labels">' + weekdayLabels() + '</div><div id="monthCells" class="month-cells ' + (dotsOnly ? 'calendar-dots-view' : '') + '">' + calendarCellsHtml(first, gridStart, firstOffset, [], dotsOnly, true) + '</div></div><div id="forecast"></div>' +
+    '<section id="selectedDayPanel" class="panel selected-day-panel loading-tile is-loading" aria-busy="true"><div class="section-heading"><h2>' + esc(dayHeading(state.selectedDate)) + '</h2><button class="small-add" id="addSelectedEvent" aria-label="' + esc(t('addEvent')) + '">' + plusIcon() + '</button></div><div id="dayEvents"></div></section>');
   $('prevMonth').onclick = () => changeMonth(-1);
   $('nextMonth').onclick = () => changeMonth(1);
   bind('#addSelectedEvent', () => { state.returnTab = 'calendar'; go('eventChooser', { date: state.selectedDate }); });
@@ -776,29 +888,35 @@ async function calendarScreen() {
       '<div class="item"><span>' + t('bonuses') + '</span><b>' + money(schedule.forecast.bonus) + '</b></div>', t('cancel')));
     }
     const events = schedule.events || [];
-    const monthCells = [];
-    const daysInMonth = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-    const cellCount = Math.ceil((firstOffset + daysInMonth) / 7) * 7;
     const dotsOnly = state.settings.calendar_view === 'dots';
     $('monthCells').classList.toggle('calendar-dots-view', dotsOnly);
-    for (let i = 0; i < cellCount; i++) {
-      const date = addDays(gridStart, i), iso = toIso(date);
-      const dayEvents = events.filter((event) => event.date === iso).sort(eventOrder);
-      const types = [...new Set(dayEvents.map((event) => event.type))];
-      const previews = dotsOnly
-        ? '<span class="calendar-dots" aria-hidden="true">' + types.map((type) => '<i class="' + type + '"></i>').join('') + '</span>'
-        : '<span class="cell-events">' + dayEvents.slice(0, 3).map((event) => '<span class="event-chip ' + event.type + '">' + esc(eventChipLabel(event)) + '</span>').join('') +
-          (dayEvents.length > 3 ? '<span class="event-overflow">+' + (dayEvents.length - 3) + '</span>' : '') + '</span>';
-      monthCells.push('<button class="day-cell ' + (date.getMonth() !== first.getMonth() ? 'outside ' : '') + (iso === state.selectedDate ? 'selected ' : '') + (iso === today ? 'today ' : '') + '" data-date="' + iso + '" aria-pressed="' + (iso === state.selectedDate) + '" aria-label="' + esc(dayHeading(iso) + ' · ' + dayEvents.length) + '"><b>' + date.getDate() + '</b>' + previews + '</button>');
-    }
-    $('monthCells').classList.remove('is-loading'); $('monthCells').innerHTML = monthCells.join('');
+    $('monthCells').innerHTML = calendarCellsHtml(first, gridStart, firstOffset, events, dotsOnly, false);
+    $('calendarGrid').classList.remove('is-loading');
+    $('calendarGrid').removeAttribute('aria-busy'); $('calendarGrid').removeAttribute('aria-label');
     bind('[data-date]', (el) => { state.selectedDate = el.dataset.date; state.calendarMonth = el.dataset.date.slice(0, 7); render(); });
+    $('selectedDayPanel').classList.remove('is-loading'); $('selectedDayPanel').removeAttribute('aria-busy');
     const selected = events.filter((event) => event.date === state.selectedDate).sort(eventOrder);
     $('dayEvents').innerHTML = selected.length ? selected.map((event) => agendaRow(event, state.selectedDate)).join('') : '<div class="empty-inline">' + t('noEvents') + '</div>';
     bind('[data-edit-event]', (el) => openEvent(el.dataset.type, selected.find((event) => event.id === el.dataset.id), 'calendar'));
   } catch (error) {
-    if (renderId === seq) { $('monthCells').innerHTML = errorBox(error); $('dayEvents').innerHTML = ''; }
+    if (renderId === seq) { $('calendarGrid').classList.remove('is-loading'); $('calendarGrid').removeAttribute('aria-busy'); $('calendarGrid').removeAttribute('aria-label'); $('selectedDayPanel').classList.remove('is-loading'); $('selectedDayPanel').removeAttribute('aria-busy'); $('monthCells').innerHTML = errorBox(error); $('dayEvents').innerHTML = ''; }
   }
+}
+function calendarCellsHtml(first, gridStart, firstOffset, events, dotsOnly, loading) {
+  const cells = [], today = toIso(new Date());
+  const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
+  const count = Math.ceil((firstOffset + days) / 7) * 7;
+  for (let i = 0; i < count; i++) {
+    const date = addDays(gridStart, i), iso = toIso(date);
+    const dayEvents = events.filter((event) => event.date === iso).sort(eventOrder);
+    const types = [...new Set(dayEvents.map((event) => event.type))];
+    const previews = dotsOnly
+      ? '<span class="calendar-dots" aria-hidden="true">' + types.map((type) => '<i class="' + type + '"></i>').join('') + '</span>'
+      : '<span class="cell-events">' + dayEvents.slice(0, 3).map((event) => '<span class="event-chip ' + event.type + '">' + esc(eventChipLabel(event)) + '</span>').join('') +
+        (dayEvents.length > 3 ? '<span class="event-overflow">+' + (dayEvents.length - 3) + '</span>' : '') + '</span>';
+    cells.push('<button class="day-cell ' + (date.getMonth() !== first.getMonth() ? 'outside ' : '') + (iso === state.selectedDate ? 'selected ' : '') + (iso === today ? 'today ' : '') + '" data-date="' + iso + '" ' + (loading ? 'tabindex="-1" aria-disabled="true" ' : '') + 'aria-pressed="' + (iso === state.selectedDate) + '" aria-label="' + esc(dayHeading(iso) + (loading ? '' : ' · ' + dayEvents.length)) + '"><b>' + date.getDate() + '</b>' + previews + '</button>');
+  }
+  return cells.join('');
 }
 function weekdayLabels() {
   const labels = state.settings.lang === 'ru' ? ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -864,7 +982,8 @@ function eventFormScreen(view) {
   }
   $('reminderEnabled').onchange = () => { $('reminderMinutes').disabled = !$('reminderEnabled').checked; };
   $('reminderMinutes').value = String(reminderMinutes);
-  $('eventForm').onsubmit = async (e) => {
+  const requestId = newRequestId();
+  bindSafeSubmit($('eventForm'), async (e) => {
     e.preventDefault();
     const data = {
       date: $('eventDate').value, start_time: $('eventStart').value, end_time: $('eventEnd').value,
@@ -872,6 +991,7 @@ function eventFormScreen(view) {
     };
     if (data.reminder_enabled && !data.start_time) return showError(new Error('reminder_time_required'));
     const action = view.event ? 'update' : 'add';
+    if (!view.event) data.request_id = requestId;
     if (isTask) {
       data.title = $('eventTitle').value; data.description = $('eventDescription').value;
       data.repeat_rule = $('repeatRule').value; data.repeat_until = $('repeatUntil').value;
@@ -882,10 +1002,10 @@ function eventFormScreen(view) {
     }
     try {
       await api(action + (isTask ? 'Task' : 'Shift'), Object.assign({ id: event ? event.id : undefined }, data));
-      toast(t('saved')); state.selectedDate = event ? event.date : data.date;
+      toast(t('saved'), 'success'); state.selectedDate = event ? event.date : data.date;
       state.calendarMonth = state.selectedDate.slice(0, 7); setTab(view.returnTab || state.returnTab || 'calendar');
     } catch (error) { showError(error); }
-  };
+  });
   if (event) bind('#deleteEvent', async () => {
     try { await api('delete' + (isTask ? 'Task' : 'Shift'), { id: event.id }); toast(t('delete')); setTab(view.returnTab || 'calendar'); }
     catch (error) { showError(error); }
@@ -908,7 +1028,7 @@ function updateShiftEstimate() {
 function walletScreen() {
   ensureCategories().catch(() => {});
   const renderId = seq;
-  screen(t('wallet'), '<h2>' + t('thisMonth') + '</h2><div id="walletSummary">' + loadingMarkup('inline') + '</div><h2>' + t('operationType') + '</h2><div class="wallet-actions">' +
+  screen(t('wallet'), '<h2>' + t('thisMonth') + '</h2><div id="walletSummary">' + summaryHtml(null) + '</div><h2>' + t('operationType') + '</h2><div class="wallet-actions">' +
     TYPES.map((type) => '<button class="wallet-action ' + type + '" data-operation="' + type + '">' + t(type) + '</button>').join('') + '</div>' +
     '<div class="quick-links"><button data-wallet-link="history">' + t('history') + '</button><button data-wallet-link="analytics">' + t('analytics') + '</button></div>');
   bind('[data-operation]', (el) => go('pick', { type: el.dataset.operation }));
@@ -946,7 +1066,12 @@ function bindPeriodControls(filter) {
   $('app').querySelectorAll('[data-filter-date]').forEach((el) => { el.onchange = () => { filter[el.dataset.filterDate] = el.value; render(); }; });
 }
 function summaryHtml(totals) {
-  return '<div class="card summary"><div><small>' + t('incomes') + '</small><b class="income">' + money(totals.income) + '</b></div><div><small>' + t('expenses') + '</small><b class="expense">' + money(totals.expense) + '</b></div><div><small>' + t('savings') + '</small><b>' + money(totals.saving) + '</b></div><div><small>' + t('net') + '</small><b class="' + (totals.net < 0 ? 'expense' : 'income') + '">' + money(totals.net) + '</b></div></div>';
+  const loading = !totals, showNet = state.settings.show_net_flow === true;
+  if (loading) {
+    return '<div class="card summary is-loading loading-tile' + (showNet ? ' has-net' : '') + '" role="status" aria-busy="true" aria-label="' + esc(t('loading')) + '">' +
+      '<div><small>&nbsp;</small><b>&nbsp;</b></div>'.repeat(showNet ? 4 : 3) + '</div>';
+  }
+  return '<div class="card summary' + (showNet ? ' has-net' : '') + '"><div><small>' + t('incomes') + '</small><b class="income">' + money(totals.income) + '</b></div><div><small>' + t('expenses') + '</small><b class="expense">' + money(totals.expense) + '</b></div><div><small>' + t('savings') + '</small><b>' + money(totals.saving) + '</b></div>' + (showNet ? '<div><small>' + t('net') + '</small><b class="' + (totals.net < 0 ? 'expense' : 'income') + '">' + money(totals.net) + '</b></div>' : '') + '</div>';
 }
 function pickScreen(view) {
   const categories = state.categories.filter((c) => c.is_active && c.type === view.type);
@@ -959,12 +1084,13 @@ function operationFormScreen(view) {
   const today = toIso(new Date());
   screen(t(view.type) + ' · ' + esc(catLabel(view.category)), '<form id="operationForm" class="form-panel"><label>' + t('amount') + ' · ' + esc(state.settings.currency) + '</label><input id="operationAmount" inputmode="decimal" required placeholder="0">' +
     '<label>' + t('comment') + ' (' + t('optional') + ')</label><input id="operationComment" maxlength="200"><label>' + t('date') + '</label><input id="operationDate" type="date" required value="' + today + '"><button class="primary wide" type="submit">' + t('save') + '</button></form>');
-  $('operationForm').onsubmit = async (e) => {
+  const requestId = newRequestId();
+  bindSafeSubmit($('operationForm'), async (e) => {
     e.preventDefault(); const raw = $('operationAmount').value.replace(/\s/g, '').replace(',', '.');
     if (!/^\d{1,12}(\.\d{1,2})?$/.test(raw) || Number(raw) <= 0) return showError(new Error('bad_amount'));
-    try { await api('addOperation', { type: view.type, category: view.category.name, amount: Number(raw), comment: $('operationComment').value, date: $('operationDate').value }); toast(t('saved')); setTab('wallet'); }
+    try { await api('addOperation', { request_id: requestId, type: view.type, category: view.category.name, amount: Number(raw), comment: $('operationComment').value, date: $('operationDate').value }); toast(t('saved'), 'success'); setTab('wallet'); }
     catch (error) { showError(error); }
-  };
+  });
 }
 
 function profileScreen() {
@@ -976,14 +1102,15 @@ function profileScreen() {
     '<label>' + t('theme') + '</label><div class="segmented"><button type="button" data-theme="dark" class="' + (s.theme === 'dark' ? 'active' : '') + '">' + t('dark') + '</button><button type="button" data-theme="light" class="' + (s.theme === 'light' ? 'active' : '') + '">' + t('light') + '</button></div>' +
     '<label for="profileCalendarView">' + t('calendarView') + '</label><select id="profileCalendarView"><option value="labels"' + (s.calendar_view !== 'dots' ? ' selected' : '') + '>' + t('viewLabels') + '</option><option value="dots"' + (s.calendar_view === 'dots' ? ' selected' : '') + '>' + t('viewDots') + '</option></select>' +
     '<label class="profile-switch"><input id="profileForecast" type="checkbox"' + (s.show_calendar_forecast === true ? ' checked' : '') + '><span>' + t('showForecast') + '</span></label>' +
+    '<label class="profile-switch"><input id="profileNetFlow" type="checkbox"' + (s.show_net_flow === true ? ' checked' : '') + '><span>' + t('showNetFlow') + '</span></label>' +
     '<button class="primary wide" type="submit">' + t('saveProfile') + '</button></form><section class="panel category-settings"><h2>' + t('categories') + '</h2><div id="profileCategories"></div></section>');
   bind('[data-lang]', async (el) => { await saveProfile({ lang: el.dataset.lang }); });
   bind('[data-theme]', async (el) => { await saveProfile({ theme: el.dataset.theme }); });
-  $('profileForm').onsubmit = async (e) => { e.preventDefault(); await saveProfile({ display_name: $('profileName').value, hourly_rate: $('profileRate').value.replace(',', '.'), currency: $('profileCurrency').value, calendar_view: $('profileCalendarView').value, show_calendar_forecast: $('profileForecast').checked }); };
+  bindSafeSubmit($('profileForm'), async (e) => { await saveProfile({ display_name: $('profileName').value, hourly_rate: $('profileRate').value.replace(',', '.'), currency: $('profileCurrency').value, calendar_view: $('profileCalendarView').value, show_calendar_forecast: $('profileForecast').checked, show_net_flow: $('profileNetFlow').checked }); });
   renderCategories();
 }
 async function saveProfile(patch) {
-  try { state.settings = await api('updateSettings', patch); applyTheme(); toast(t('saved')); render(); }
+  try { state.settings = await api('updateSettings', patch); applyTheme(true); toast(t('saved'), 'success'); render(); }
   catch (error) { showError(error); }
 }
 function renderCategories() {
@@ -1001,11 +1128,11 @@ function renderCategories() {
 function categoryDialog(type, category) {
   $('modal').innerHTML = '<form id="categoryForm" class="dialog"><h2>' + t('categories') + '</h2><label>' + t('title') + '</label><input id="categoryName" maxlength="40" required value="' + esc(category ? category.name : '') + '"><label>' + t('emoji') + '</label><input id="categoryEmoji" maxlength="16" value="' + esc(category ? category.emoji : '') + '"><div class="form-actions"><button type="button" id="closeModal">' + t('cancel') + '</button><button class="primary" type="submit">' + t('save') + '</button></div></form>';
   $('modal').hidden = false; $('closeModal').onclick = () => { $('modal').hidden = true; };
-  $('categoryForm').onsubmit = async (e) => {
+  bindSafeSubmit($('categoryForm'), async (e) => {
     e.preventDefault(); const data = { name: $('categoryName').value, emoji: $('categoryEmoji').value };
     try { state.categories = category ? await api('renameCategory', Object.assign({ id: category.id }, data)) : await api('addCategory', Object.assign({ type: type }, data)); $('modal').hidden = true; render(); }
     catch (error) { showError(error); }
-  };
+  });
 }
 function showConfirm(message, onYes) {
   $('modal').innerHTML = '<div class="dialog"><p>' + esc(message) + '</p><div class="form-actions"><button id="cancelConfirm">' + t('cancel') + '</button><button class="danger-button" id="yesConfirm">' + t('delete') + '</button></div></div>';
@@ -1023,7 +1150,7 @@ function historyScreen() {
   const f = state.history;
   const available = state.categories.filter((c) => !f.type || c.type === f.type);
   screen(t('history'), '<div class="chips filter-chips">' + [['', t('all')]].concat(TYPES.map((type) => [type, t(type)])).map((x) => '<button data-history-type="' + x[0] + '" class="' + (f.type === x[0] ? 'active' : '') + '">' + x[1] + '</button>').join('') + '</div>' +
-    periodControls(f, true) + (available.length ? '<h2>' + t('categories') + '</h2><div class="chips filter-chips">' + available.map((c) => '<button data-history-cat="' + esc(c.type + '|' + c.name) + '" class="' + (f.categories.indexOf(c.type + '|' + c.name) >= 0 ? 'active' : '') + '">' + esc(catLabel(c) + (c.is_active ? '' : ' · ' + t('deletedMark'))) + '</button>').join('') + '</div>' : '') + '<div id="historyRows">' + loadingMarkup('inline') + '</div>');
+    periodControls(f, true) + (available.length ? '<h2>' + t('categories') + '</h2><div class="chips filter-chips">' + available.map((c) => '<button data-history-cat="' + esc(c.type + '|' + c.name) + '" class="' + (f.categories.indexOf(c.type + '|' + c.name) >= 0 ? 'active' : '') + '">' + esc(catLabel(c) + (c.is_active ? '' : ' · ' + t('deletedMark'))) + '</button>').join('') + '</div>' : '') + '<div id="historyRows">' + summaryHtml(null) + '</div>');
   bind('[data-history-type]', (el) => { state.history.type = el.dataset.historyType; historyScreen(); });
   bind('[data-history-cat]', (el) => { const key = el.dataset.historyCat; f.categories = f.categories.includes(key) ? f.categories.filter((x) => x !== key) : f.categories.concat(key); historyScreen(); });
   bindPeriodControls(f);
@@ -1050,7 +1177,7 @@ function historyScreen() {
 function analyticsScreen() {
   const renderId = seq;
   const f = state.analytics;
-  screen(t('analytics'), periodControls(f, true) + '<div id="analyticsData">' + loadingMarkup('inline') + '</div>');
+  screen(t('analytics'), periodControls(f, true) + '<div id="analyticsData">' + summaryHtml(null) + '</div>');
   bindPeriodControls(f);
   api('getStats', { period: filterRange(f) }).then((data) => {
     if (renderId !== seq) return;
@@ -1059,7 +1186,7 @@ function analyticsScreen() {
   }).catch((error) => { if (renderId === seq && $('analyticsData')) $('analyticsData').innerHTML = errorBox(error); });
 }
 function drawStats(data) {
-  $('analyticsData').innerHTML = summaryHtml(data.totals) + '<section class="panel"><small>' + t('savingsAll') + '</small><b class="saving-total">' + money(data.savingsAllTime) + '</b></section>' + '<h2>' + t('byCategory') + '</h2>' + (data.byCategory.length ? '<canvas id="pieChart"></canvas>' : '<div class="empty-inline">' + t('noData') + '</div>') + '<h2>' + t('dynamics') + '</h2>' + (data.daily.length ? '<canvas id="lineChart"></canvas>' : '<div class="empty-inline">' + t('noData') + '</div>');
+  $('analyticsData').innerHTML = summaryHtml(data.totals) + '<section class="panel"><small>' + t('savingsAll') + '</small><b class="saving-total">' + money(data.savingsAllTime) + '</b></section>' + '<h2>' + t('byCategory') + '</h2>' + (data.byCategory.length ? '<section class="panel chart-panel"><canvas id="pieChart"></canvas></section>' : '<div class="empty-inline">' + t('noData') + '</div>') + '<h2>' + t('dynamics') + '</h2>' + (data.daily.length ? '<section class="panel chart-panel"><canvas id="lineChart"></canvas></section>' : '<div class="empty-inline">' + t('noData') + '</div>');
   if (!window.Chart) {
     if (data.byCategory.length) $('pieChart').outerHTML = '<div class="panel">' + data.byCategory.map((x) => '<div class="item"><span>' + esc(x.name) + '</span><b>' + money(x.amount) + '</b></div>').join('') + '</div>';
     if (data.daily.length) $('lineChart').outerHTML = '<div class="panel">' + data.daily.map((x) => '<div class="item"><span>' + esc(x.date) + '</span><b>' + money(x.income) + ' / ' + money(x.expense) + '</b></div>').join('') + '</div>';
@@ -1091,7 +1218,7 @@ async function boot() {
     if (generation !== homeGeneration) return;
     state.settings = initial.settings; homeData = initial.schedule; homeDataTime = Date.now();
     homeStatus = 'idle'; rememberSchedule(range, initial.schedule);
-    applyTheme();
+    applyTheme(true);
     if (state.stack.length === 1 && state.stack[0].name === 'home') render();
     // Telegram SDK may finish loading after the network response.
     if (tg) saveHomeSnapshot(range, initial, generation);
@@ -1101,11 +1228,12 @@ async function boot() {
     homeError = error;
     if (error.message === 'network' || error.message === 'server_error') {
       homeStatus = 'offline';
+      if (document.documentElement.hasAttribute('data-theme-pending')) applyTheme(true, false);
     } else {
       homeStatus = 'denied'; homeData = null; queueHomeStorage('removeItem');
       scheduleCache.clear(); categoriesReady = false; state.categories = [];
-      state.settings = { lang: 'ru', currency: '₽', display_name: '', hourly_rate: '', theme: 'dark', calendar_view: 'labels', show_calendar_forecast: false };
-      state.stack = [{ name: 'home' }]; applyTheme();
+      state.settings = { lang: 'ru', currency: '₽', display_name: '', hourly_rate: '', theme: 'dark', calendar_view: 'labels', show_calendar_forecast: false, show_net_flow: false };
+      state.stack = [{ name: 'home' }]; applyTheme(true, false);
       $('bottomNav').hidden = true; screen(t('app'), errorBox(error));
       $('app').innerHTML += '<button class="wide" id="retryHome">' + esc(t('retry')) + '</button>';
       $('retryHome').onclick = () => boot();
@@ -1133,7 +1261,7 @@ function connectTelegram() {
   tg.ready(); tg.expand();
   nativeUi = !!(tg.BackButton && tg.BackButton.onClick);
   if (nativeUi) {
-    tg.BackButton.onClick(back);
+    tg.BackButton.onClick(() => { haptic(); back(); });
     if (state.stack.length > 1) tg.BackButton.show(); else tg.BackButton.hide();
   }
 }
@@ -1161,8 +1289,9 @@ function ensureCharts() {
   return chartLibraryPromise;
 }
 
-$('backBtn').onclick = () => { haptic(); back(); };
-$('bottomNav').querySelectorAll('[data-tab]').forEach((el) => el.onclick = () => { haptic(); setTab(el.dataset.tab); });
+installControlFeedback();
+$('backBtn').onclick = back;
+$('bottomNav').querySelectorAll('[data-tab]').forEach((el) => el.onclick = () => setTab(el.dataset.tab));
 (async function start() {
   const hash = (await readHash()).replace(/^#/, '');
   state.initData = extractInitData(hash);
