@@ -513,6 +513,9 @@ select.select-source {
 .forecast-line .chevron { display:grid; place-items:center; flex:none; width:24px; height:24px; line-height:0; }
 .glass-select-chevron { width:20px; height:20px; color:var(--hint); stroke:currentColor; stroke-width:2; }
 .launch-settings h2 { margin:0 0 12px; font-size:17px; }
+.launch-config { margin-bottom:12px; }
+.launch-config .wide { margin:4px 0; }
+.launch-guide .form-actions { flex-wrap:wrap; }
 .launch-settings p { margin:6px 0 12px; font-size:13px; }
 .launch-settings p:last-child { margin-bottom:0; }
 :root.tg-fullscreen {
@@ -566,6 +569,7 @@ const TXT = {
     bad_label_name: 'Введите название до 40 символов', bad_label_color: 'Выберите цвет', bad_label: 'Категория недоступна', duplicate_label: 'Такая категория уже есть',
     calendar_schema_mismatch: 'Не удалось обновить таблицу событий',
     launchSettings: 'Запуск приложения', homeShortcut: 'Добавить на экран «Домой»', shortcutAdded: 'Ярлык добавлен', shortcutChecking: 'Проверяем поддержку Telegram…', shortcutReady: 'Добавьте ярлык TALLY на экран «Домой».', shortcutUnsupported: 'Telegram на этом устройстве не сообщает о поддержке ярлыков. Обновите Telegram или используйте «Команды» на iPhone.', shortcutUnknown: 'Telegram не смог проверить ярлык. Попробуйте ещё раз.', fullscreen: 'Полноэкранный режим', fullscreenHint: 'Настройка действует на этом устройстве.', fullscreenUnavailable: 'Полноэкранный режим недоступен в этом клиенте Telegram.', fullscreenFailed: 'Telegram не смог включить полноэкранный режим.', shortcutError: 'Не удалось открыть установку ярлыка.',
+    directShortcut: 'Настроить прямой ярлык iPhone', directTitle: 'Прямой запуск TALLY', directHint: 'Создайте команду iPhone с прямой ссылкой Telegram.', directLoading: 'Получаем ссылку…', directError: 'Не удалось получить ссылку запуска.', directRetry: 'Повторить', directTest: 'Проверить ссылку в Telegram', directCopy: 'Скопировать ссылку', directCopied: 'Ссылка скопирована', directCopyManual: 'Выделите и скопируйте ссылку вручную.', directSteps: 'На iPhone откройте «Команды», создайте команду с действием «Открыть URL», вставьте ссылку. В меню команды выберите «На экран Домой».', directSetup: 'Сначала включите главное мини-приложение в BotFather и укажите адрес TALLY. Затем повторите проверку ссылки.', directConfigure: 'Настройки главного мини-приложения', directBotFather: 'Открыть BotFather', directRefresh: 'Проверить настройки снова', directAppUrl: 'Адрес TALLY', directOpen: 'Открыть ссылку', launch_info_unavailable: 'Не удалось получить данные бота', directGuideHint: 'Для прямого запуска через ссылку Telegram.',
     back: 'Назад', previousMonth: 'Предыдущий месяц', nextMonth: 'Следующий месяц', app: 'TALLY', home: 'Главная', calendar: 'Календарь', wallet: 'Кошелёк', profile: 'Профиль',
     goodMorning: 'Доброе утро', goodDay: 'Добрый день', goodEvening: 'Добрый вечер', goodNight: 'Доброй ночи',
     cachedHome: 'Сохранённые данные · обновляем', offlineHome: 'Нет связи · показаны сохранённые данные', retry: 'Повторить', thisWeek: 'Эта неделя', today: 'На сегодня', quick: 'Быстрый доступ', addOperation: 'Добавить операцию в кошелёк', addEvent: 'Добавить событие в календарь',
@@ -598,6 +602,7 @@ const TXT = {
     bad_label_name: 'Enter a name of up to 40 characters', bad_label_color: 'Choose a color', bad_label: 'Category unavailable', duplicate_label: 'This category already exists',
     calendar_schema_mismatch: 'Could not update the events sheet structure',
     launchSettings: 'App launch', homeShortcut: 'Add to Home Screen', shortcutAdded: 'Shortcut added', shortcutChecking: 'Checking Telegram support…', shortcutReady: 'Add the TALLY shortcut to your Home Screen.', shortcutUnsupported: 'Telegram does not report shortcut support on this device. Update Telegram or use iPhone Shortcuts.', shortcutUnknown: 'Telegram could not check the shortcut. Try again.', fullscreen: 'Full-screen mode', fullscreenHint: 'This setting applies to this device.', fullscreenUnavailable: 'Full-screen mode is unavailable in this Telegram client.', fullscreenFailed: 'Telegram could not enable full-screen mode.', shortcutError: 'Could not open shortcut installation.',
+    directShortcut: 'Set up a direct iPhone shortcut', directTitle: 'Direct TALLY launch', directHint: 'Create an iPhone Shortcut using the Telegram link.', directLoading: 'Getting the link…', directError: 'Could not get the launch link.', directRetry: 'Retry', directTest: 'Test link in Telegram', directCopy: 'Copy link', directCopied: 'Link copied', directCopyManual: 'Select and copy the link manually.', directSteps: 'On iPhone, open Shortcuts, create a shortcut with the Open URL action and paste the link. Choose Add to Home Screen from the shortcut menu.', directSetup: 'First enable the Main Mini App in BotFather and enter the TALLY URL. Then test the link again.', directConfigure: 'Main Mini App settings', directBotFather: 'Open BotFather', directRefresh: 'Check settings again', directAppUrl: 'TALLY URL', directOpen: 'Open link', launch_info_unavailable: 'Could not get bot details', directGuideHint: 'Launch directly through a Telegram link.',
     back: 'Back', previousMonth: 'Previous month', nextMonth: 'Next month', app: 'TALLY', home: 'Home', calendar: 'Calendar', wallet: 'Wallet', profile: 'Profile',
     goodMorning: 'Good morning', goodDay: 'Good afternoon', goodEvening: 'Good evening', goodNight: 'Good night',
     cachedHome: 'Saved data · updating', offlineHome: 'Offline · showing saved data', retry: 'Retry', thisWeek: 'This week', today: 'Today', quick: 'Quick access', addOperation: 'Add operation to wallet', addEvent: 'Add event to calendar',
@@ -1472,12 +1477,14 @@ function profileScreen() {
     '<label class="profile-switch"><input id="profileNetFlow" type="checkbox"' + (s.show_net_flow === true ? ' checked' : '') + '><span>' + t('showNetFlow') + '</span></label>' +
     '<button class="primary wide" type="submit">' + t('saveProfile') + '</button></form>' +
     '<section class="panel launch-settings"><h2>' + t('launchSettings') + '</h2>' +
+    '<button type="button" class="primary wide" id="directShortcut">' + t('directShortcut') + '</button><p class="muted">' + t('directGuideHint') + '</p>' +
     '<button type="button" class="wide" id="installShortcut" disabled>' + t('homeShortcut') + '</button><p class="muted" id="shortcutHint" aria-live="polite"></p>' +
     '<label class="profile-switch"><input id="profileFullscreen" type="checkbox"><span>' + t('fullscreen') + '</span></label><p class="muted" id="fullscreenHint" aria-live="polite"></p></section>' +
     '<section class="panel category-settings"><h2>' + t('operationCategories') + '</h2><div id="profileCategories"></div></section><section class="panel category-settings"><h2>' + t('calendarLabels') + '</h2><div id="calendarLabelList"></div></section>');
   bind('[data-lang]', async (el) => { await saveProfile({ lang: el.dataset.lang }); });
   bind('[data-theme]', async (el) => { await saveProfile({ theme: el.dataset.theme }); });
   bindSafeSubmit($('profileForm'), async (e) => { await saveProfile({ display_name: $('profileName').value, hourly_rate: $('profileRate').value.replace(',', '.'), currency: $('profileCurrency').value, calendar_view: $('profileCalendarView').value, show_calendar_forecast: $('profileForecast').checked, show_net_flow: $('profileNetFlow').checked }); });
+  $('directShortcut').onclick = openDirectShortcutGuide;
   $('installShortcut').onclick = installHomeShortcut;
   $('profileFullscreen').onchange = (event) => setFullscreenPreference(event.target.checked);
   syncLaunchControls(); renderCategories(); renderCalendarLabelSettings();
@@ -1665,6 +1672,59 @@ function checkShortcutSupport() {
       syncLaunchControls();
     });
   } catch (error) { clearTimeout(timer); shortcutStatus = 'unsupported'; syncLaunchControls(); }
+}
+let launchInfoPromise = null;
+function loadLaunchInfo(refresh = false) {
+  if (refresh) launchInfoPromise = null;
+  if (!launchInfoPromise) launchInfoPromise = api('getLaunchInfo', { refresh }).catch((error) => {
+    launchInfoPromise = null; throw error;
+  });
+  return launchInfoPromise;
+}
+function openTelegramDestination(url) {
+  if (tg && typeof tg.openTelegramLink === 'function') tg.openTelegramLink(url);
+  else window.open(url, '_blank', 'noopener');
+}
+async function copyLaunchLink(input) {
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('clipboard');
+    await navigator.clipboard.writeText(input.value); toast(t('directCopied'), 'success');
+  } catch (error) {
+    input.focus(); input.select(); input.setSelectionRange(0, input.value.length);
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch (ignored) {}
+    toast(t(copied ? 'directCopied' : 'directCopyManual'), copied ? 'success' : '');
+  }
+}
+function openDirectShortcutGuide() {
+  const modal = $('modal');
+  modal.innerHTML = '<div class="dialog launch-guide"><h2>' + t('directTitle') + '</h2><div id="directGuideBody" aria-live="polite"></div>' +
+    '<div class="form-actions"><button type="button" id="closeDirectGuide">' + t('cancel') + '</button></div></div>';
+  modal.hidden = false; $('closeDirectGuide').onclick = () => { modal.hidden = true; };
+  const body = $('directGuideBody');
+  const render = (refresh = false) => {
+    body.textContent = t('directLoading');
+    loadLaunchInfo(refresh).then((info) => {
+      if (modal.hidden || !body.isConnected) return;
+      if (!info || !/^[A-Za-z0-9_]{5,32}$/.test(info.username || '')) throw new Error('launch_info_unavailable');
+      const link = 'https://t.me/' + info.username + '?startapp';
+      body.innerHTML = '<details class="launch-config"' + (info.main_app ? '' : ' open') + '><summary>' + t('directConfigure') + '</summary><p>' + t('directSetup') + '</p>' +
+        '<button type="button" class="wide" id="openBotFather">' + t('directBotFather') + '</button><button type="button" class="wide" id="refreshDirectInfo">' + t('directRefresh') + '</button>' +
+        (info.app_url ? '<label>' + t('directAppUrl') + '</label><input readonly value="' + esc(info.app_url) + '">' : '') + '</details>' +
+        '<label for="directLaunchLink">' + t('directTitle') + '</label><input id="directLaunchLink" readonly value="' + esc(link) + '">' +
+        '<div class="form-actions"><button type="button" id="testDirectLink">' + t('directTest') + '</button><button type="button" class="primary" id="copyDirectLink">' + t('directCopy') + '</button></div>' +
+        '<p>' + t('directSteps') + '</p>';
+      if ($('openBotFather')) $('openBotFather').onclick = () => openTelegramDestination('https://t.me/BotFather');
+      if ($('refreshDirectInfo')) $('refreshDirectInfo').onclick = () => render(true);
+      $('testDirectLink').onclick = () => openTelegramDestination(link);
+      $('copyDirectLink').onclick = () => copyLaunchLink($('directLaunchLink'));
+    }).catch(() => {
+      if (modal.hidden || !body.isConnected) return;
+      body.innerHTML = '<p>' + t('directError') + '</p><button type="button" id="retryDirectLink">' + t('directRetry') + '</button>';
+      $('retryDirectLink').onclick = () => render(true);
+    });
+  };
+  render();
 }
 function installHomeShortcut() {
   if (!supportsTelegramFeature('addToHomeScreen') || !['missed', 'unknown'].includes(shortcutStatus)) return;
