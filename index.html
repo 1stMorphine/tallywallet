@@ -512,6 +512,20 @@ select.select-source {
 .back { display:grid; place-items:center; width:42px; height:42px; min-height:42px; padding:0; line-height:0; }
 .forecast-line .chevron { display:grid; place-items:center; flex:none; width:24px; height:24px; line-height:0; }
 .glass-select-chevron { width:20px; height:20px; color:var(--hint); stroke:currentColor; stroke-width:2; }
+.launch-settings h2 { margin:0 0 12px; font-size:17px; }
+.launch-settings p { margin:6px 0 12px; font-size:13px; }
+.launch-settings p:last-child { margin-bottom:0; }
+:root.tg-fullscreen {
+  --tally-safe-top:max(env(safe-area-inset-top, 0px),var(--tally-tg-safe-top, 0px));
+  --tally-safe-bottom:max(env(safe-area-inset-bottom, 0px),var(--tally-tg-safe-bottom, 0px));
+  --tally-safe-left:max(env(safe-area-inset-left, 0px),var(--tally-tg-safe-left, 0px));
+  --tally-safe-right:max(env(safe-area-inset-right, 0px),var(--tally-tg-safe-right, 0px));
+}
+.tg-fullscreen body { padding-top:var(--tally-safe-top); padding-bottom:calc(102px + var(--tally-safe-bottom)); }
+.tg-fullscreen header#header { top:var(--tally-safe-top); }
+.tg-fullscreen .bottom-nav { bottom:calc(8px + var(--tally-safe-bottom)); left:calc(12px + var(--tally-safe-left)); right:calc(12px + var(--tally-safe-right)); }
+.tg-fullscreen #app { padding-left:calc(16px + var(--tally-safe-left)); padding-right:calc(16px + var(--tally-safe-right)); }
+
 
 </style>
   <script>
@@ -551,6 +565,7 @@ const TXT = {
     color_violet: 'Фиолетовый', color_aqua: 'Аквамариновый', color_blue: 'Синий', color_green: 'Зелёный', color_amber: 'Янтарный', color_rose: 'Розовый', color_slate: 'Серо-синий',
     bad_label_name: 'Введите название до 40 символов', bad_label_color: 'Выберите цвет', bad_label: 'Категория недоступна', duplicate_label: 'Такая категория уже есть',
     calendar_schema_mismatch: 'Не удалось обновить таблицу событий',
+    launchSettings: 'Запуск приложения', homeShortcut: 'Добавить на экран «Домой»', shortcutAdded: 'Ярлык добавлен', shortcutChecking: 'Проверяем поддержку Telegram…', shortcutReady: 'Добавьте ярлык TALLY на экран «Домой».', shortcutUnsupported: 'Telegram на этом устройстве не сообщает о поддержке ярлыков. Обновите Telegram или используйте «Команды» на iPhone.', shortcutUnknown: 'Telegram не смог проверить ярлык. Попробуйте ещё раз.', fullscreen: 'Полноэкранный режим', fullscreenHint: 'Настройка действует на этом устройстве.', fullscreenUnavailable: 'Полноэкранный режим недоступен в этом клиенте Telegram.', fullscreenFailed: 'Telegram не смог включить полноэкранный режим.', shortcutError: 'Не удалось открыть установку ярлыка.',
     back: 'Назад', previousMonth: 'Предыдущий месяц', nextMonth: 'Следующий месяц', app: 'TALLY', home: 'Главная', calendar: 'Календарь', wallet: 'Кошелёк', profile: 'Профиль',
     goodMorning: 'Доброе утро', goodDay: 'Добрый день', goodEvening: 'Добрый вечер', goodNight: 'Доброй ночи',
     cachedHome: 'Сохранённые данные · обновляем', offlineHome: 'Нет связи · показаны сохранённые данные', retry: 'Повторить', thisWeek: 'Эта неделя', today: 'На сегодня', quick: 'Быстрый доступ', addOperation: 'Добавить операцию в кошелёк', addEvent: 'Добавить событие в календарь',
@@ -582,6 +597,7 @@ const TXT = {
     color_violet: 'Violet', color_aqua: 'Aqua', color_blue: 'Blue', color_green: 'Green', color_amber: 'Amber', color_rose: 'Rose', color_slate: 'Slate',
     bad_label_name: 'Enter a name of up to 40 characters', bad_label_color: 'Choose a color', bad_label: 'Category unavailable', duplicate_label: 'This category already exists',
     calendar_schema_mismatch: 'Could not update the events sheet structure',
+    launchSettings: 'App launch', homeShortcut: 'Add to Home Screen', shortcutAdded: 'Shortcut added', shortcutChecking: 'Checking Telegram support…', shortcutReady: 'Add the TALLY shortcut to your Home Screen.', shortcutUnsupported: 'Telegram does not report shortcut support on this device. Update Telegram or use iPhone Shortcuts.', shortcutUnknown: 'Telegram could not check the shortcut. Try again.', fullscreen: 'Full-screen mode', fullscreenHint: 'This setting applies to this device.', fullscreenUnavailable: 'Full-screen mode is unavailable in this Telegram client.', fullscreenFailed: 'Telegram could not enable full-screen mode.', shortcutError: 'Could not open shortcut installation.',
     back: 'Back', previousMonth: 'Previous month', nextMonth: 'Next month', app: 'TALLY', home: 'Home', calendar: 'Calendar', wallet: 'Wallet', profile: 'Profile',
     goodMorning: 'Good morning', goodDay: 'Good afternoon', goodEvening: 'Good evening', goodNight: 'Good night',
     cachedHome: 'Saved data · updating', offlineHome: 'Offline · showing saved data', retry: 'Retry', thisWeek: 'This week', today: 'Today', quick: 'Quick access', addOperation: 'Add operation to wallet', addEvent: 'Add event to calendar',
@@ -1454,11 +1470,17 @@ function profileScreen() {
     '<label for="profileCalendarView">' + t('calendarView') + '</label><select id="profileCalendarView"><option value="labels"' + (s.calendar_view !== 'dots' ? ' selected' : '') + '>' + t('viewLabels') + '</option><option value="dots"' + (s.calendar_view === 'dots' ? ' selected' : '') + '>' + t('viewDots') + '</option></select>' +
     '<label class="profile-switch"><input id="profileForecast" type="checkbox"' + (s.show_calendar_forecast === true ? ' checked' : '') + '><span>' + t('showForecast') + '</span></label>' +
     '<label class="profile-switch"><input id="profileNetFlow" type="checkbox"' + (s.show_net_flow === true ? ' checked' : '') + '><span>' + t('showNetFlow') + '</span></label>' +
-    '<button class="primary wide" type="submit">' + t('saveProfile') + '</button></form><section class="panel category-settings"><h2>' + t('operationCategories') + '</h2><div id="profileCategories"></div></section><section class="panel category-settings"><h2>' + t('calendarLabels') + '</h2><div id="calendarLabelList"></div></section>');
+    '<button class="primary wide" type="submit">' + t('saveProfile') + '</button></form>' +
+    '<section class="panel launch-settings"><h2>' + t('launchSettings') + '</h2>' +
+    '<button type="button" class="wide" id="installShortcut" disabled>' + t('homeShortcut') + '</button><p class="muted" id="shortcutHint" aria-live="polite"></p>' +
+    '<label class="profile-switch"><input id="profileFullscreen" type="checkbox"><span>' + t('fullscreen') + '</span></label><p class="muted" id="fullscreenHint" aria-live="polite"></p></section>' +
+    '<section class="panel category-settings"><h2>' + t('operationCategories') + '</h2><div id="profileCategories"></div></section><section class="panel category-settings"><h2>' + t('calendarLabels') + '</h2><div id="calendarLabelList"></div></section>');
   bind('[data-lang]', async (el) => { await saveProfile({ lang: el.dataset.lang }); });
   bind('[data-theme]', async (el) => { await saveProfile({ theme: el.dataset.theme }); });
   bindSafeSubmit($('profileForm'), async (e) => { await saveProfile({ display_name: $('profileName').value, hourly_rate: $('profileRate').value.replace(',', '.'), currency: $('profileCurrency').value, calendar_view: $('profileCalendarView').value, show_calendar_forecast: $('profileForecast').checked, show_net_flow: $('profileNetFlow').checked }); });
-  renderCategories(); renderCalendarLabelSettings();
+  $('installShortcut').onclick = installHomeShortcut;
+  $('profileFullscreen').onchange = (event) => setFullscreenPreference(event.target.checked);
+  syncLaunchControls(); renderCategories(); renderCalendarLabelSettings();
 }
 async function saveProfile(patch) {
   try { state.settings = await api('updateSettings', patch); applyTheme(true); toast(t('saved'), 'success'); render(); }
@@ -1605,11 +1627,84 @@ function extractInitData(hash) {
   const match = /(?:^|&)tgWebAppData=([\s\S]*?)(?=&tgWebApp|$)/.exec(hash);
   return match ? match[1] : '';
 }
+const FULLSCREEN_KEY = 'tally_fullscreen_v1';
+let fullscreenPreferred = true, shortcutStatus = 'checking', shortcutCheck = 0, fullscreenError = false;
+try { fullscreenPreferred = localStorage.getItem(FULLSCREEN_KEY) !== 'off'; } catch (error) {}
+function supportsTelegramFeature(method) {
+  return !!(tg && typeof tg[method] === 'function' && typeof tg.isVersionAtLeast === 'function' && tg.isVersionAtLeast('8.0'));
+}
+function syncLaunchControls() {
+  const button = $('installShortcut'), hint = $('shortcutHint'), toggle = $('profileFullscreen'), status = $('fullscreenHint');
+  if (button && hint) {
+    button.disabled = !['missed', 'unknown'].includes(shortcutStatus);
+    button.textContent = t(shortcutStatus === 'added' ? 'shortcutAdded' : 'homeShortcut');
+    hint.textContent = t(shortcutStatus === 'checking' ? 'shortcutChecking' : shortcutStatus === 'unsupported' ? 'shortcutUnsupported' : shortcutStatus === 'unknown' ? 'shortcutReady' : shortcutStatus === 'added' ? 'shortcutAdded' : 'shortcutReady');
+  }
+  if (toggle && status) {
+    toggle.checked = fullscreenPreferred;
+    toggle.disabled = !supportsTelegramFeature('requestFullscreen');
+    status.textContent = t(toggle.disabled ? 'fullscreenUnavailable' : fullscreenError ? 'fullscreenFailed' : 'fullscreenHint');
+  }
+}
+function checkShortcutSupport() {
+  const check = ++shortcutCheck;
+  if (!supportsTelegramFeature('addToHomeScreen') || !supportsTelegramFeature('checkHomeScreenStatus')) {
+    shortcutStatus = 'unsupported'; syncLaunchControls(); return;
+  }
+  shortcutStatus = 'checking'; syncLaunchControls();
+  const timer = setTimeout(() => {
+    if (shortcutCheck === check && shortcutStatus === 'checking') {
+      shortcutStatus = 'unsupported'; syncLaunchControls();
+    }
+  }, 3000);
+  try {
+    tg.checkHomeScreenStatus((value) => {
+      if (shortcutCheck !== check) return;
+      clearTimeout(timer);
+      shortcutStatus = ['added', 'missed', 'unknown', 'unsupported'].includes(value) ? value : 'unsupported';
+      syncLaunchControls();
+    });
+  } catch (error) { clearTimeout(timer); shortcutStatus = 'unsupported'; syncLaunchControls(); }
+}
+function installHomeShortcut() {
+  if (!supportsTelegramFeature('addToHomeScreen') || !['missed', 'unknown'].includes(shortcutStatus)) return;
+  try { tg.addToHomeScreen(); } catch (error) { toast(t('shortcutError')); checkShortcutSupport(); }
+}
+function syncTelegramInsets() {
+  const root = document.documentElement, full = !!(tg && tg.isFullscreen);
+  root.classList.toggle('tg-fullscreen', full);
+  ['top', 'right', 'bottom', 'left'].forEach((side) => {
+    const system = tg && tg.safeAreaInset || {}, content = tg && tg.contentSafeAreaInset || {};
+    const n = Math.max(0, Number(system[side]) || 0, Number(content[side]) || 0);
+    root.style.setProperty('--tally-tg-safe-' + side, (full ? n : 0) + 'px');
+  });
+}
+function applyFullscreenPreference() {
+  if (!supportsTelegramFeature('requestFullscreen')) return;
+  try {
+    if (fullscreenPreferred && !tg.isFullscreen) { fullscreenError = false; tg.requestFullscreen(); }
+    else if (!fullscreenPreferred && tg.isFullscreen && typeof tg.exitFullscreen === 'function') tg.exitFullscreen();
+  } catch (error) { fullscreenError = true; }
+  syncTelegramInsets(); syncLaunchControls();
+}
+function setFullscreenPreference(enabled) {
+  fullscreenPreferred = enabled; fullscreenError = false;
+  try { localStorage.setItem(FULLSCREEN_KEY, enabled ? 'on' : 'off'); } catch (error) {}
+  applyFullscreenPreference(); syncLaunchControls();
+}
 function connectTelegram() {
   tg = window.Telegram && window.Telegram.WebApp;
   if (!tg) return;
   tg.onEvent('themeChanged', () => {});
+  if (supportsTelegramFeature('requestFullscreen')) {
+    tg.onEvent('fullscreenChanged', () => { fullscreenError = false; syncTelegramInsets(); syncLaunchControls(); });
+    tg.onEvent('fullscreenFailed', () => { fullscreenError = true; syncTelegramInsets(); syncLaunchControls(); });
+    tg.onEvent('safeAreaChanged', syncTelegramInsets);
+    tg.onEvent('contentSafeAreaChanged', syncTelegramInsets);
+  }
+  tg.onEvent('homeScreenAdded', () => { shortcutStatus = 'added'; syncLaunchControls(); });
   tg.ready(); tg.expand();
+  syncTelegramInsets(); applyFullscreenPreference(); checkShortcutSupport();
   nativeUi = !!(tg.BackButton && tg.BackButton.onClick);
   if (nativeUi) {
     tg.BackButton.onClick(() => { haptic(); back(); });
