@@ -512,6 +512,8 @@ select.select-source {
 .back { display:grid; place-items:center; width:42px; height:42px; min-height:42px; padding:0; line-height:0; }
 .forecast-line .chevron { display:grid; place-items:center; flex:none; width:24px; height:24px; line-height:0; }
 .glass-select-chevron { width:20px; height:20px; color:var(--hint); stroke:currentColor; stroke-width:2; }
+header#header h1 { flex:1; }
+header#header.home-header h1 { color:var(--accent-text); font-size:23px; font-weight:750; letter-spacing:-.025em; }
 .launch-settings h2 { margin:0 0 12px; font-size:17px; }
 .launch-config { margin-bottom:12px; }
 .launch-config .wide { margin:4px 0; }
@@ -519,13 +521,23 @@ select.select-source {
 .launch-settings p { margin:6px 0 12px; font-size:13px; }
 .launch-settings p:last-child { margin-bottom:0; }
 :root.tg-fullscreen {
-  --tally-safe-top:max(env(safe-area-inset-top, 0px),var(--tally-tg-safe-top, 0px));
-  --tally-safe-bottom:max(env(safe-area-inset-bottom, 0px),var(--tally-tg-safe-bottom, 0px));
-  --tally-safe-left:max(env(safe-area-inset-left, 0px),var(--tally-tg-safe-left, 0px));
-  --tally-safe-right:max(env(safe-area-inset-right, 0px),var(--tally-tg-safe-right, 0px));
+  --tally-safe-top:max(env(safe-area-inset-top, 0px),var(--tg-safe-area-inset-top, 0px),var(--tg-content-safe-area-inset-top, 0px),var(--tally-tg-safe-top, 0px),56px);
+  --tally-safe-bottom:max(env(safe-area-inset-bottom, 0px),var(--tg-safe-area-inset-bottom, 0px),var(--tg-content-safe-area-inset-bottom, 0px),var(--tally-tg-safe-bottom, 0px));
+  --tally-safe-left:max(env(safe-area-inset-left, 0px),var(--tg-safe-area-inset-left, 0px),var(--tg-content-safe-area-inset-left, 0px),var(--tally-tg-safe-left, 0px));
+  --tally-safe-right:max(env(safe-area-inset-right, 0px),var(--tg-safe-area-inset-right, 0px),var(--tg-content-safe-area-inset-right, 0px),var(--tally-tg-safe-right, 0px));
+}
+:root.tg-fullscreen.tg-ios {
+  --tally-safe-top:max(env(safe-area-inset-top, 0px),var(--tg-safe-area-inset-top, 0px),var(--tg-content-safe-area-inset-top, 0px),var(--tally-tg-safe-top, 0px),88px);
 }
 .tg-fullscreen body { padding-top:var(--tally-safe-top); padding-bottom:calc(102px + var(--tally-safe-bottom)); }
-.tg-fullscreen header#header { top:var(--tally-safe-top); }
+.tg-fullscreen body::after {
+  content:""; position:fixed; z-index:4; top:0; left:0; right:0; height:var(--tally-safe-top);
+  pointer-events:none; background:linear-gradient(110deg,var(--page-top),var(--bg));
+}
+.tg-fullscreen header#header {
+  position:sticky; top:var(--tally-safe-top); z-index:5; min-height:48px;
+  background:var(--bg); padding-left:calc(16px + var(--tally-safe-left)); padding-right:calc(16px + var(--tally-safe-right));
+}
 .tg-fullscreen .bottom-nav { bottom:calc(8px + var(--tally-safe-bottom)); left:calc(12px + var(--tally-safe-left)); right:calc(12px + var(--tally-safe-right)); }
 .tg-fullscreen #app { padding-left:calc(16px + var(--tally-safe-left)); padding-right:calc(16px + var(--tally-safe-right)); }
 
@@ -1003,18 +1015,20 @@ function enhanceDateTimeFields(root) {
 function screen(title, html) {
   closeGlassSelect();
   const isHome = state.stack.length === 1 && state.stack[0].name === 'home';
-  $('title').textContent = isHome ? '' : title;
-  $('header').hidden = isHome;
+  $('title').textContent = isHome ? greeting() : title;
+  $('header').hidden = false;
+  $('header').classList.toggle('home-header', isHome);
   $('app').innerHTML = html;
   enhanceDateTimeFields($('app'));
   queueMicrotask(() => enhanceGlassSelects($('app')));
 }
-function go(name, params) { state.stack.push(Object.assign({ name: name }, params || {})); render(); }
+function resetPageScroll() { window.scrollTo(0, 0); }
+function go(name, params) { state.stack.push(Object.assign({ name: name }, params || {})); render(); resetPageScroll(); }
 function back() {
   if (!$('modal').hidden) { $('modal').hidden = true; return; }
-  if (state.stack.length > 1) { state.stack.pop(); render(); }
+  if (state.stack.length > 1) { state.stack.pop(); render(); resetPageScroll(); }
 }
-function setTab(name) { state.stack = [{ name: name }]; render(); }
+function setTab(name) { state.stack = [{ name: name }]; render(); resetPageScroll(); }
 function bind(selector, handler, root) {
   (root || $('app')).querySelectorAll(selector).forEach((el) => { el.onclick = (event) => { if (event.target.closest('input,select,textarea')) return; handler(el, event); }; });
 }
@@ -1158,7 +1172,7 @@ async function readHomeSnapshot(range, generation) {
 
 async function homeScreen() {
   const renderId = seq;
-  screen(t('app'), '<div class="greeting">' + greeting() + '</div><div id="homeStatus"></div><section id="homeWeek"></section><section id="homeToday"></section>' +
+  screen(t('app'), '<div id="homeStatus"></div><section id="homeWeek"></section><section id="homeToday"></section>' +
     '<section class="panel"><h2>' + t('quick') + '</h2><button class="quick-action" id="quickOperation">' + plusIcon() + '<span>' + t('addOperation') + '</span></button>' +
     '<button class="quick-action" id="quickEvent">' + plusIcon() + '<span>' + t('addEvent') + '</span></button></section>');
   const today = toIso(new Date()), range = homeRange(), rangeKey = JSON.stringify(range);
@@ -1733,6 +1747,7 @@ function installHomeShortcut() {
 function syncTelegramInsets() {
   const root = document.documentElement, full = !!(tg && tg.isFullscreen);
   root.classList.toggle('tg-fullscreen', full);
+  root.classList.toggle('tg-ios', !!(tg && tg.platform === 'ios'));
   ['top', 'right', 'bottom', 'left'].forEach((side) => {
     const system = tg && tg.safeAreaInset || {}, content = tg && tg.contentSafeAreaInset || {};
     const n = Math.max(0, Number(system[side]) || 0, Number(content[side]) || 0);
