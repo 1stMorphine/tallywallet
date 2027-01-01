@@ -558,6 +558,8 @@ header#header.home-header h1 { color:var(--accent-text); font-size:23px; font-we
 
 
 
+
+
 /* TALLY_BROWSER_START */
 /* Restrict zoom only in Telegram; allow native scrolling on both axes. */
 html.tally-telegram, html.tally-telegram body { touch-action:pan-x pan-y; }
@@ -1893,7 +1895,10 @@ function endBrowserSession() {
   $('modal').hidden = true;
   showBrowserLogin();
 }
-function showBrowserLogin() {
+function showBrowserLogin(connectionError = false) {
+  // A new browser has no saved theme and may never reach boot() before login.
+  // Release the splash so the sign-in screen is visible on the first visit.
+  if (document.documentElement.hasAttribute('data-theme-pending')) applyTheme(true, false);
   $('bottomNav').hidden = true; $('backBtn').hidden = true;
   $('title').textContent = 'TALLY';
   const origin = window.TALLY_GATEWAY ? location.origin : (window.TALLY_BROWSER_ORIGIN || '');
@@ -1901,7 +1906,26 @@ function showBrowserLogin() {
   const error = new URLSearchParams(location.search).get('login_error');
   $('app').innerHTML = '<section class="panel browser-login"><h2>TALLY</h2><p>' + esc(t('browserIntro')) + '</p>' +
     (safe ? '<a class="primary browser-login-button" href="' + esc(origin + '/auth/login') + '">' + esc(t('browserLogin')) + '</a>' : '<p class="muted">' + esc(t('browserUnavailable')) + '</p>') +
+    (connectionError ? '<p class="error" role="alert">' + esc(t('network')) + '</p><button class="wide" id="retryBrowserSession">' + esc(t('retry')) + '</button>' : '') +
     (error ? '<p class="error" role="alert">' + esc(t(error === 'access_denied' ? 'access_denied' : 'login_failed')) + '</p>' : '') + '</section>';
+  if (connectionError) $('retryBrowserSession').onclick = () => location.reload();
+}
+async function checkBrowserSession() {
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  let timer;
+  const timeout = new Promise((resolve, reject) => {
+    timer = setTimeout(() => { if (controller) controller.abort(); reject(new Error('network')); }, 12000);
+  });
+  const check = (async () => {
+    const response = await fetch('/api/session', { credentials: 'same-origin', ...(controller ? { signal: controller.signal } : {}) });
+    if (response.status === 401) return false;
+    if (!response.ok) throw new Error('network');
+    const result = await response.json();
+    if (!result.ok) throw new Error('network');
+    return true;
+  })();
+  try { return await Promise.race([check, timeout]); }
+  finally { clearTimeout(timer); }
 }
 async function signOutBrowser() {
   const button = $('browserLogout'); if (button) button.disabled = true;
@@ -1920,13 +1944,11 @@ async function signOutBrowser() {
     browserMode = true;
     if (!window.TALLY_GATEWAY) { showBrowserLogin(); return; }
     try {
-      const response = await fetch('/api/session', { credentials: 'same-origin' });
-      const result = await response.json();
-      if (!result.ok) { showBrowserLogin(); return; }
+      if (!(await checkBrowserSession())) { showBrowserLogin(); return; }
       browserAuthenticated = true;
       if (location.search) history.replaceState(null, '', location.pathname);
       boot();
-    } catch (error) { showBrowserLogin(); }
+    } catch (error) { showBrowserLogin(true); }
     return;
   }
   enableTelegramZoomLock();
