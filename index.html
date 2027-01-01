@@ -3,6 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- TALLY_MOBILE_START -->
+  <script>
+    (function () {
+      var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (!mobile) return;
+      document.documentElement.classList.add('tally-mobile');
+      var viewport = document.querySelector('meta[name="viewport"]');
+      if (viewport) viewport.content = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
+    })();
+  </script>
+  <!-- TALLY_MOBILE_END -->
   <meta name="theme-color" content="#141617">
   <title>TALLY</title>
   <script>window.TALLY_GATEWAY = false; window.TALLY_BROWSER_ORIGIN = "https://tally-browser.tally-browser-gateway.workers.dev"; /* TALLY_CONFIG */</script>
@@ -40,15 +52,15 @@
 }
 * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
 [hidden] { display:none !important; }
-html { min-height:100%; background:var(--bg); color-scheme:dark; }
+html { min-height:100%; background-color:var(--page-bottom); color-scheme:dark; }
 html[data-theme="light"] { color-scheme:light; }
-body { isolation:isolate; margin:0; min-height:100vh; min-height:100dvh; overflow-x:hidden; padding-bottom:calc(102px + env(safe-area-inset-bottom)); background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--accent) 8%,transparent) 0,transparent 42%),linear-gradient(160deg,var(--page-top) 0%,var(--bg) 44%,var(--page-bottom) 100%); color:var(--text); font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+body { isolation:isolate; margin:0; min-height:100vh; min-height:100dvh; overflow-x:hidden; padding-bottom:calc(102px + env(safe-area-inset-bottom)); background:transparent; color:var(--text); font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
 button,input,select,textarea { min-width:0; max-width:100%; font:inherit; color:inherit; }
 button { min-height:44px; padding:10px 14px; border:1px solid var(--line); border-radius:14px; background:var(--surface); cursor:pointer; transition:background .16s ease,border-color .16s ease,transform .16s ease; }
 button:active { transform:scale(.985); }
 button:disabled { opacity:.45; cursor:default; }
 :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-header#header { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:9px; min-height:54px; padding:8px 18px; background:color-mix(in srgb,var(--bg) 94%,transparent); border-bottom:1px solid color-mix(in srgb,var(--line) 45%,transparent); backdrop-filter:blur(18px); }
+header#header { position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:9px; min-height:54px; padding:8px 18px; background:transparent; border:0; }
 header h1 { min-width:0; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:20px; line-height:1.2; font-weight:720; letter-spacing:-.02em; }
 .back { flex:none; width:38px; min-height:38px; margin-left:-8px; padding:0; border:0; background:transparent; color:var(--accent-text); font-size:29px; line-height:1; }
 #app { width:100%; max-width:680px; margin:0 auto; padding:14px 16px 24px; }
@@ -232,13 +244,6 @@ html[data-theme="light"] .tally-loader-mark img { filter:drop-shadow(0 1px 2px r
   --glass-edge:rgba(61,115,119,.27); --glass-shine:rgba(255,255,255,.95);
   --selected-edge:rgba(40,111,116,.52);
   --glass-shadow:inset 0 1px 0 var(--glass-shine),0 6px 18px rgba(35,74,77,.09);
-}
-body::before {
-  position:fixed; z-index:-1; inset:0; pointer-events:none; content:"";
-  background:radial-gradient(ellipse at 92% 9%,rgba(35,207,216,.20),transparent 34%),radial-gradient(ellipse at 0% 40%,rgba(41,128,203,.12),transparent 38%),radial-gradient(ellipse at 62% 100%,rgba(18,148,140,.12),transparent 40%);
-}
-:root[data-theme="light"] body::before {
-  background:radial-gradient(ellipse at 92% 8%,rgba(70,190,195,.14),transparent 36%),radial-gradient(ellipse at 0% 42%,rgba(83,151,190,.08),transparent 40%),radial-gradient(ellipse at 62% 100%,rgba(71,174,163,.08),transparent 42%);
 }
 header#header { position:relative; z-index:1; min-height:48px; padding:6px 18px; border:0; background:transparent; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; }
 .panel,.form-panel,.summary,.dialog,.calendar-grid,.month-nav,.bottom-nav {
@@ -531,13 +536,9 @@ header#header.home-header h1 { color:var(--accent-text); font-size:23px; font-we
   --tally-safe-top:max(env(safe-area-inset-top, 0px),var(--tg-safe-area-inset-top, 0px),var(--tg-content-safe-area-inset-top, 0px),var(--tally-tg-safe-top, 0px),88px);
 }
 .tg-fullscreen body { padding-top:var(--tally-safe-top); padding-bottom:calc(102px + var(--tally-safe-bottom)); }
-.tg-fullscreen body::after {
-  content:""; position:fixed; z-index:4; top:0; left:0; right:0; height:var(--tally-safe-top);
-  pointer-events:none; background:linear-gradient(110deg,var(--page-top),var(--bg));
-}
 .tg-fullscreen header#header {
   position:sticky; top:var(--tally-safe-top); z-index:5; min-height:48px;
-  background:var(--bg); padding-left:calc(16px + var(--tally-safe-left)); padding-right:calc(16px + var(--tally-safe-right));
+  background:transparent; padding-left:calc(16px + var(--tally-safe-left)); padding-right:calc(16px + var(--tally-safe-right));
 }
 .tg-fullscreen .bottom-nav { bottom:calc(8px + var(--tally-safe-bottom)); left:calc(12px + var(--tally-safe-left)); right:calc(12px + var(--tally-safe-right)); }
 .tg-fullscreen #app { padding-left:calc(16px + var(--tally-safe-left)); padding-right:calc(16px + var(--tally-safe-right)); }
@@ -560,8 +561,36 @@ header#header.home-header h1 { color:var(--accent-text); font-size:23px; font-we
 
 
 
+/* TALLY_VIEWPORT_START */
+/* One viewport background, shared by the header, safe area and page. */
+body::before {
+  content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:
+    radial-gradient(ellipse at 92% 9%,rgba(35,207,216,.20),transparent 34%),
+    radial-gradient(ellipse at 0% 40%,rgba(41,128,203,.12),transparent 38%),
+    radial-gradient(ellipse at 62% 100%,rgba(18,148,140,.12),transparent 40%),
+    linear-gradient(160deg,var(--page-top),var(--bg) 44%,var(--page-bottom));
+}
+:root[data-theme="light"] body::before {
+  background:
+    radial-gradient(ellipse at 92% 8%,rgba(70,190,195,.14),transparent 36%),
+    radial-gradient(ellipse at 0% 42%,rgba(83,151,190,.08),transparent 40%),
+    radial-gradient(ellipse at 62% 100%,rgba(71,174,163,.08),transparent 42%),
+    linear-gradient(160deg,var(--page-top),var(--bg) 44%,var(--page-bottom));
+}
+html.tally-mobile, html.tally-mobile body,
+html.tally-mobile :is(button,input,select,textarea,a) { touch-action:pan-x pan-y; }
+html.tally-mobile :is(input:not([type="checkbox"]):not([type="radio"]),textarea,select) { font-size:16px; }
+/* TALLY_VIEWPORT_END */
+
+
+
+
+
+
+
 /* TALLY_BROWSER_START */
-/* Restrict zoom only in Telegram; allow native scrolling on both axes. */
+/* Telegram uses the same zoom lock while retaining scrolling. */
 html.tally-telegram, html.tally-telegram body { touch-action:pan-x pan-y; }
 html.tally-telegram :is(button,input,select,textarea,a) { touch-action:pan-x pan-y; }
 @supports (-webkit-touch-callout:none) {
@@ -1875,8 +1904,10 @@ function ensureCharts() {
 installControlFeedback();
 $('backBtn').onclick = back;
 $('bottomNav').querySelectorAll('[data-tab]').forEach((el) => el.onclick = () => setTab(el.dataset.tab));
-function enableTelegramZoomLock() {
-  document.documentElement.classList.add('tally-telegram');
+let zoomLockInstalled = false;
+function enableZoomLock() {
+  if (zoomLockInstalled) return;
+  zoomLockInstalled = true;
   const viewport = document.querySelector('meta[name="viewport"]');
   if (viewport) viewport.content = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
   ['gesturestart', 'gesturechange', 'gestureend'].forEach((name) => {
@@ -1885,6 +1916,23 @@ function enableTelegramZoomLock() {
   document.addEventListener('touchstart', (event) => {
     if (event.touches.length > 1) event.preventDefault();
   }, { passive: false });
+  let lastTap = null;
+  document.addEventListener('touchend', (event) => {
+    if (event.touches.length || event.changedTouches.length !== 1) { lastTap = null; return; }
+    if (event.target.closest && event.target.closest('input,textarea,select,[contenteditable]')) { lastTap = null; return; }
+    const touch = event.changedTouches[0], now = Date.now();
+    if (lastTap && now - lastTap.time < 300 && lastTap.target === event.target &&
+        Math.hypot(touch.clientX - lastTap.x, touch.clientY - lastTap.y) < 25) {
+      event.preventDefault();
+      lastTap = null;
+    } else {
+      lastTap = { time:now, x:touch.clientX, y:touch.clientY, target:event.target };
+    }
+  }, { passive: false });
+}
+function enableTelegramZoomLock() {
+  document.documentElement.classList.add('tally-telegram');
+  enableZoomLock();
 }
 function endBrowserSession() {
   browserAuthenticated = false; homeGeneration++; seq++;
@@ -1941,6 +1989,7 @@ async function signOutBrowser() {
   state.initData = extractInitData(hash) || (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
   const telegramHint = !!state.initData || /(?:^|&)tgWebApp/.test(hash) || !!window.TelegramWebviewProxy;
   if (!telegramHint) {
+    if (document.documentElement.classList.contains('tally-mobile')) enableZoomLock();
     browserMode = true;
     if (!window.TALLY_GATEWAY) { showBrowserLogin(); return; }
     try {
