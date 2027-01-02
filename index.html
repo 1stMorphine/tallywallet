@@ -112,7 +112,7 @@ small,.muted { color:var(--hint); }
 .day-cell.selected { border-color:var(--accent-text); box-shadow:inset 0 0 0 1px var(--accent-text); }
 .day-cell.selected:not(.today) { background:color-mix(in srgb,var(--accent) 7%,var(--surface-raised)); }
 .cell-events { display:flex; min-width:0; flex-direction:column; gap:2px; overflow:hidden; }
-.event-chip { display:block; width:100%; min-width:0; height:12px; overflow:hidden; padding:0 3px; border-radius:4px; background:var(--task-chip-bg); color:var(--task-chip-text); font-size:8px; font-weight:650; line-height:12px; text-overflow:ellipsis; white-space:nowrap; }
+.event-chip { display:block; width:100%; min-width:0;  overflow:hidden;  border-radius:4px; background:var(--task-chip-bg); color:var(--task-chip-text); font-size:8px; font-weight:650;  text-overflow:ellipsis; white-space:nowrap; }
 .event-chip.shift { background:color-mix(in srgb,var(--accent) 24%,transparent); color:var(--accent-text); }
 .event-overflow { padding-left:2px; color:var(--hint); font-size:8px; line-height:10px; }
 .selected-day-panel { margin-top:13px; }
@@ -214,7 +214,7 @@ html[data-theme="light"] .tally-loader-mark img { filter:drop-shadow(0 1px 2px r
   .panel,.form-panel { padding:19px; }
   .day-cell { height:94px; }
   .month-cells { grid-auto-rows:94px; }
-  .event-chip { height:14px; font-size:9px; line-height:14px; }
+  .event-chip {  font-size:9px;  }
 }
 @media (max-width:360px) {
   #app { padding-right:12px; padding-left:12px; }
@@ -223,7 +223,7 @@ html[data-theme="light"] .tally-loader-mark img { filter:drop-shadow(0 1px 2px r
   .week-day { min-height:70px; }
   .day-cell,.month-cells { grid-auto-rows:76px; }
   .day-cell { height:76px; padding:3px 2px; }
-  .event-chip { height:11px; padding-inline:2px; font-size:7px; line-height:11px; }
+  .event-chip {   font-size:7px;  }
   .reminder-box { grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); gap:6px; }
 }
 
@@ -264,11 +264,11 @@ button:focus-visible,summary:focus-visible { outline-color:var(--accent-text); }
 .back { width:42px; min-height:42px; margin-left:-4px; border:1px solid var(--glass-edge); border-radius:13px; background:var(--control-surface); color:var(--accent-text); }
 .panel,.form-panel,.summary,.dialog { padding:16px; }
 .week-strip { gap:5px; }
-.week-day,.calendar-iphone .day-cell {
+.week-day {
   border:1px solid var(--glass-edge); border-radius:12px;
   background:var(--control-surface); box-shadow:inset 0 1px 0 var(--glass-shine);
 }
-.week-day.selected,.calendar-iphone .day-cell.selected {
+.week-day.selected {
   border:1px solid var(--selected-edge); background:var(--selected-surface);
   color:var(--accent-text); box-shadow:var(--glass-shadow);
 }
@@ -292,7 +292,7 @@ button:focus-visible,summary:focus-visible { outline-color:var(--accent-text); }
 }
 :root[data-theme="light"] .calendar-iphone .day-cell.selected > .day-cell-content > b { color:#20575c; }
 .calendar-iphone .cell-events { width:100%; gap:2px; }
-.calendar-iphone .event-chip { height:12px; line-height:12px; font-size:8px; }
+.calendar-iphone .event-chip {   font-size:8px; }
 .calendar-iphone .calendar-dots { display:flex; justify-content:center; gap:4px; min-height:7px; }
 .calendar-iphone .calendar-dots i { display:block; width:6px; height:6px; border-radius:50%; background:var(--accent); }
 .calendar-iphone .calendar-dots .task { background:#b4a7ff; }
@@ -391,8 +391,7 @@ html[data-theme-pending] #themeSplash {
 }
 
 /* Every interactive control uses the same tap acknowledgement. */
-.tap-feedback { animation:control-tap .22s ease-out; }
-@keyframes control-tap { 0% { transform:scale(.96); } 50% { transform:scale(1.015); } 100% { transform:scale(1); } }
+
 form button[type="submit"] { position:relative; overflow:hidden; isolation:isolate; }
 form button[type="submit"].is-saving:disabled { opacity:1; cursor:wait; }
 form button[type="submit"].is-saving::after {
@@ -591,7 +590,7 @@ html.tally-telegram :is(button,input,select,textarea,a) { touch-action:pan-x pan
   .calendar-details { position:sticky; top:60px; }
   .calendar-iphone .day-cell { min-height:clamp(90px, 10vw, 126px); }
   .calendar-iphone .calendar-dots-view .day-cell { min-height:66px; }
-  .calendar-iphone .event-chip { height:17px; font-size:11px; line-height:17px; }
+  .calendar-iphone .event-chip {  font-size:11px;  }
 }
 @media (min-width:1200px) {
   .calendar-iphone .day-cell { min-height:132px; }
@@ -715,7 +714,7 @@ svg {display:block}
 .day-cell.selected .day-cell-content > b {background:var(--accent-soft);box-shadow:var(--inset);border:1px solid var(--accent);color:var(--accent)}
 :root[data-theme="dark"] .day-cell.selected .day-cell-content > b {color:var(--ink)}
 .cell-events {display:flex;flex-direction:column;gap:2px;min-width:0}
-.event-chip {display:block;border-radius:5px;background:color-mix(in srgb,var(--label-base,var(--accent)) 20%,var(--surface));color:var(--label-ink,var(--accent));padding:2px 4px;font-size:11px;line-height:1.25;font-weight:650;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.event-chip {display:block;border-radius:5px;background:color-mix(in srgb,var(--label-base,var(--accent)) 20%,var(--surface));color:var(--label-ink,var(--accent));font-size:11px;font-weight:650;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 :root[data-theme="dark"] .event-chip:not([class*="label-"]) {color:var(--accent)}
 .event-chip.shift {--label-base:var(--saving);--label-ink:var(--saving)}
 .event-overflow {font-size:10px;color:var(--secondary);padding-left:3px}
@@ -856,8 +855,7 @@ input[type="checkbox"] {accent-color:var(--accent);width:20px;height:20px;flex:n
 #toast {position:fixed;z-index:40;right:24px;bottom:24px;background:var(--surface-high);color:var(--ink);border:1px solid var(--edge);border-radius:13px;box-shadow:var(--raised);padding:12px 18px}
 .loading-tile.is-loading,.home-tile.is-loading {animation:loading-pulse 1.3s ease-in-out infinite}
 @keyframes loading-pulse {50% {opacity:.65}}
-.tap-feedback {animation:control-tap .16s ease-out}
-@keyframes control-tap {50% {filter:brightness(.94)}}
+
 .error {color:var(--expense)}
 @media(max-width:1150px) {
  .calendar-layout {grid-template-columns:minmax(0,1fr)}
@@ -899,7 +897,7 @@ input[type="checkbox"] {accent-color:var(--accent);width:20px;height:20px;flex:n
  .day-cell {min-height:69px;padding:4px 1px}
  .day-cell-content {padding:0 1px;gap:2px}
  .day-cell-content > b {height:24px;font-size:13px;border-radius:7px}
- .event-chip {font-size:9px;padding:2px;line-height:1.2}
+ .event-chip {font-size:9px;}
  .weekday-labels span {font-size:11px}
  .summary,.summary.has-net {grid-template-columns:repeat(2,minmax(0,1fr));padding:8px}
  .summary > div {padding:9px}
@@ -948,7 +946,7 @@ input[type="checkbox"] {accent-color:var(--accent);width:20px;height:20px;flex:n
  .wallet-action .ui-icon svg,.quick-links .ui-icon svg {width:16px;height:16px}
  .event-chip {font-size:10px}
 }
-@media(max-width:650px) {.event-chip {font-size:11px;line-height:1.15}}
+@media(max-width:650px) {.event-chip {font-size:11px;}}
 /* Shift templates and multi-date selection */
 #shiftPicker {display:flex;flex-direction:column;gap:18px;min-width:0}
 .shift-template {display:flex;flex-direction:column;gap:7px}
@@ -1030,14 +1028,17 @@ button:active:not(:disabled) {transform:none;box-shadow:var(--inset)}
 .calendar-grid.calendar-iphone {padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
 .calendar-iphone .weekday-labels,.calendar-iphone .month-cells {gap:0}
 .calendar-iphone .day-cell {height:auto;min-height:94px}
-.calendar-iphone .day-cell > .day-cell-content > b {width:100%;height:30px;border:1px solid transparent;border-radius:9px;color:var(--ink)}
-.calendar-iphone .day-cell.today:not(.selected) > .day-cell-content > b {border:1px solid var(--accent);box-shadow:none;color:var(--accent)}
+.calendar-iphone .day-cell > .day-cell-content > b {
+  width:100%;height:30px;border:1px solid transparent;border-radius:9px;color:var(--ink);
+}
+.calendar-iphone .day-cell.today:not(.selected) > .day-cell-content > b {
+  border-color:transparent;box-shadow:none;color:var(--accent);font-weight:800;
+}
 .calendar-iphone .day-cell.selected > .day-cell-content > b,
 :root[data-theme="light"] .calendar-iphone .day-cell.selected > .day-cell-content > b {
- background:var(--accent-soft);border:1px solid var(--accent);box-shadow:var(--inset);color:var(--accent);
+  background:var(--accent-soft);border-color:transparent;box-shadow:var(--inset);color:var(--accent);
 }
 :root[data-theme="dark"] .calendar-iphone .day-cell.selected > .day-cell-content > b {color:var(--ink)}
-.calendar-iphone .event-chip {font-size:12px;height:17px;line-height:17px}
 .month-nav {background:transparent;border:0;box-shadow:none;border-radius:0}
 .calendar-navigation {padding:0}
 .calendar-details {position:static}
@@ -1069,7 +1070,53 @@ body:has(#bottomNav[hidden]) .workspace {margin-left:0}
  #app:has(.calendar-layout),#app:has(#walletSummary) {padding-inline:16px}
  .panel,.form-panel,.calendar-main {padding:17px;border-radius:18px}
  .calendar-iphone .day-cell {min-height:69px}
- .calendar-iphone .event-chip {font-size:11px;height:13px;line-height:13px}
+ .calendar-iphone .event-chip {font-size:11px;}
+}
+
+
+/* Calendar text follows the font metrics instead of a fixed chip height. */
+html {-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.calendar-iphone .day-cell {
+  display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;
+}
+.calendar-iphone .day-cell-content {height:auto;min-height:0}
+.calendar-iphone .day-cell-content > b {flex:none}
+.calendar-iphone .cell-events {min-width:0}
+.calendar-iphone .event-chip {
+  display:block;flex:none;width:100%;min-width:0;height:auto;min-height:0;
+  box-sizing:border-box;padding:1px 4px;font-size:12px;line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+@media (max-width:650px) {
+  .calendar-iphone .event-chip {font-size:11px;padding:1px 3px}
+}
+
+/* Press feedback stays inside calendar cells so their separators never move. */
+button {transition:background .16s,border-color .16s,box-shadow .16s,transform .12s ease}
+button:active:not(:disabled):not(.day-cell) {transform:scale(.98)}
+button.tap-feedback:not(.day-cell),summary.tap-feedback,input[type="checkbox"].tap-feedback {
+  animation:control-tap .20s ease-out;
+}
+@keyframes control-tap {
+  0% {transform:scale(.97);filter:brightness(.96)}
+  100% {transform:scale(1);filter:brightness(1)}
+}
+button.day-cell:focus-visible {outline:none}
+button.day-cell:focus-visible > .day-cell-content > b {
+  outline:2px solid var(--focus);outline-offset:1px;
+}
+#calendarGrid:not(.is-loading) .day-cell.selected > .day-cell-content {
+  animation:date-select .18s ease-out;
+}
+@keyframes date-select {
+  from {transform:scale(.97);opacity:.94}
+  to {transform:scale(1);opacity:1}
+}
+@media (prefers-reduced-motion:reduce) {
+  button, .day-cell-content {transition:none}
+  button.tap-feedback:not(.day-cell),summary.tap-feedback,input[type="checkbox"].tap-feedback,
+  #calendarGrid:not(.is-loading) .day-cell.selected > .day-cell-content {animation:none}
+  button:active:not(:disabled):not(.day-cell) {transform:none}
 }
 
 </style>
@@ -1083,7 +1130,7 @@ body:has(#bottomNav[hidden]) .workspace {margin-left:0}
   <div id="themeSplash" role="status" aria-label="Загрузка"><span class="tally-loader-mark"></span></div>
   <script>document.querySelector("#themeSplash .tally-loader-mark").innerHTML = window.TALLY_LOADING_MARK;</script>
   <!-- tally-splash-end -->
-<nav id="bottomNav" class="bottom-nav" aria-label="Разделы TALLY" hidden><div class="brand"><svg class="wordmark" viewBox="0 0 160 38" role="img" aria-label="TALLY"><g fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h26M18 5v28M40 33 53 5h2l13 28M80 5v28h21M112 5v28h21M140 5l10 15 10-15M150 20v13"/></g></svg><span>Личный планер</span></div>
+<nav id="bottomNav" class="bottom-nav" aria-label="Разделы TALLY" hidden><div class="brand"><svg class="wordmark" viewBox="-2 -1 168 40" role="img" aria-label="TALLY"><g fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h26M18 5v28M40 33 53 5h2l13 28M80 5v28h21M112 5v28h21M140 5l10 15 10-15M150 20v13"/></g></svg><span>Личный планер</span></div>
 <div class="nav-caption">Рабочее пространство</div><div class="nav-links"><button data-tab="home"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></span><span data-nav-label>Главная</span></button>
 <button data-tab="calendar"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><span data-nav-label>Календарь</span></button>
 <button data-tab="wallet"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h15a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2v-12a2 2 0 0 1 2-2h13"/><path d="M3.5 8.5h15a2 2 0 0 1 2 2v4h-5a3 3 0 0 1 0-6h5"/><path d="M16 12.5h.01"/></svg></span><span data-nav-label>Кошелёк</span></button>
